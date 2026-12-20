@@ -2,6 +2,8 @@
 
 A free, installable web app (PWA) for psychiatry departments: residents, consultants and nurses share one live ward board from their phones.
 
+![Screens](docs/showcase.png)
+
 **➡️ دليل التشغيل بالعربي خطوة بخطوة: [SETUP-AR.md](SETUP-AR.md)**
 
 ## What it does
