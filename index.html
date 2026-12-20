@@ -531,7 +531,7 @@ const SEFX=[
  {t:'Sexual dysfunction',ar:'ضعف جنسي',d:['Bupropion XL','Mirtazapine','Vortioxetine','Aripiprazole'],x:'Wait/reduce dose; switch to bupropion, mirtazapine, vortioxetine or agomelatine; antipsychotic → aripiprazole; PDE5 inhibitor for erectile dysfunction.'},
  {t:'Sedation / orthostatic hypotension',ar:'نعاس وهبوط الضغط',d:[],x:'Give most of the dose at night, slow titration, lying/standing BP, fluids; review interacting sedatives.'}
 ];
-function glFor(c){const age=+c.age||0;const dx=[c.dx,c.comorb].join(' ');if(!dx.trim())return [];
+function glFor(c){const age=+c.age||0;const dx=[c.dx,c.comorb].join(' ').replace(/\b(without|no|non)[\s-]*(psychotic|psychosis)(\s+(symptoms|features))?/gi,' ');if(!dx.trim())return [];
   let L=GL.filter(g=>g.dx.test(dx));const has=id=>L.some(g=>g.id===id);
   if(/bipolar|6A6|F31/i.test(dx))L=L.filter(g=>g.id!=='mdd'&&g.id!=='cdep');
   if(age&&age<18){if(has('cpsy'))L=L.filter(g=>!['scz','mania','bpd','bpm'].includes(g.id));if(has('cdep'))L=L.filter(g=>g.id!=='mdd')}
