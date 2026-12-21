@@ -35,4 +35,4 @@ Full Arabic guide with screenshots-level detail: [SETUP-AR.md](SETUP-AR.md).
 A documentation and decision-support tool, not a substitute for clinical judgement. Each department is responsible for its own data, approvals and compliance with local law (Egypt: Personal Data Protection Law 151/2020).
 
 ## License
-MIT — see [LICENSE](LICENSE). Originally developed for a university psychiatry & addiction department in Egypt.
+MIT — see [LICENSE](LICENSE). Developed by **Mohamed Elemam** for a university psychiatry & addiction department in Egypt. Please keep the credit when you reuse it.
