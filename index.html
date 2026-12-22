@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Psychiatry Ward</title>
 <meta name="description" content="Open-source ward app for psychiatry departments: inpatient cases, daily progress notes, medications, consultations, nursing round, guidelines and rating scales.">
-<meta name="theme-color" content="#163e86">
+<meta name="theme-color" content="#4a3f66">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e9e7e1,#14181e);--pn:light-dark(#f6f5f1,#1c222a);--ink:light-dark(#232f3d,#d5dbe3);--mu:light-dark(#5e6874,#929dab);--ln:light-dark(#d6d2c8,#2e3641);--ac:light-dark(#b9412b,#df6a52);--acs:light-dark(#f1ddd6,#3a221d);--hd:light-dark(#1e4785,#162a4a);--pri:light-dark(#2a5ca8,#5583c8);--gr:light-dark(#4f8f36,#74b05a)}
+:root{color-scheme:light dark;--bg:light-dark(#f3eee7,#17151c);--pn:light-dark(#fbf8f3,#211e28);--ink:light-dark(#3a3346,#e3dde9);--mu:light-dark(#6e667a,#a09aab);--ln:light-dark(#e2d9cf,#353041);--ac:light-dark(#b9412b,#e0705a);--acs:light-dark(#f5e0da,#3b2220);--hd:light-dark(#4a3f66,#2a2440);--pri:light-dark(#4d6b9e,#5f7cb8);--gr:light-dark(#4f8f36,#74b05a);--lav:light-dark(#9a86c6,#8d7bb8);--rose:light-dark(#c98a99,#b07886);--peach:light-dark(#e9b48c,#c99470)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk","Noto Sans Arabic",system-ui,sans-serif;overflow-x:clip;padding-bottom:76px}
@@ -23,18 +23,18 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Gro
 button,input,select,textarea{font:inherit;color:inherit}
 h1,h2,h3{line-height:1.1;margin:0}
 a{color:inherit}
-header{background:linear-gradient(100deg,var(--hd) 55%,light-dark(#3a7a44,#24502d));color:#fff;padding:12px 16px}
-.logo{width:56px;height:56px;border-radius:50%;background:#fff;flex:none;box-shadow:0 0 0 3px #7cc35a}
+header{background:linear-gradient(100deg,var(--hd) 30%,light-dark(#5e6fa3,#2f3858) 75%,light-dark(#9a86c6,#3d3358));color:#fff;padding:12px 16px}
+.logo{width:56px;height:56px;border-radius:50%;background:#fff;flex:none;box-shadow:0 0 0 3px var(--peach)}
 header .in{max-width:1240px;margin:auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 header h1{font-size:22px;font-weight:700;flex:1}
-.sync{font-size:13px;font-weight:600;padding:6px 10px;border-radius:999px;background:light-dark(#f6f5f1,#e4e8ee);white-space:nowrap}.sync.on{color:#1f7a35}.sync.off{color:#b45309;background:#fff7e6}.sync.busy{color:var(--pri)}.fz{display:flex;border:1px solid #8fb0e0;border-radius:8px;overflow:hidden}.fz button{background:none;border:0;color:#fff;font-weight:700;padding:8px 10px;min-height:40px;cursor:pointer}
-header h1 small{display:block;font-size:13px;font-weight:400;color:#cfe0f7;margin-top:3px}
-.thm{background:none;border:1px solid #8fb0e0;color:#fff;border-radius:8px;min-height:40px;min-width:40px;cursor:pointer;font-size:16px}.me{background:none;border:1px solid #8fb0e0;color:#fff;border-radius:8px;padding:8px 12px;min-height:44px;cursor:pointer;font-size:14px}
+.sync{font-size:13px;font-weight:600;padding:6px 10px;border-radius:999px;background:light-dark(#f6f5f1,#e4e8ee);white-space:nowrap}.sync.on{color:#1f7a35}.sync.off{color:#b45309;background:#fff7e6}.sync.busy{color:var(--pri)}.fz{display:flex;border:1px solid rgba(255,255,255,.45);border-radius:8px;overflow:hidden}.fz button{background:none;border:0;color:#fff;font-weight:700;padding:8px 10px;min-height:40px;cursor:pointer}
+header h1 small{display:block;font-size:13px;font-weight:400;color:#e6def3;margin-top:3px}
+.thm{background:none;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:8px;min-height:40px;min-width:40px;cursor:pointer;font-size:16px}.me{background:none;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:8px;padding:8px 12px;min-height:44px;cursor:pointer;font-size:14px}
 @media(max-width:480px){header h1{font-size:18px}header h1 small{font-size:12px}.logo{width:46px;height:46px}.me{font-size:12px;padding:6px 8px;min-height:40px}}
 main{max-width:1240px;margin:auto;padding:16px}
 nav.tabs{position:fixed;inset:auto 0 0 0;background:var(--pn);border-top:1px solid var(--ln);display:flex;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs a{flex:1;text-align:center;padding:12px 4px;text-decoration:none;font-weight:600;font-size:14px;color:var(--mu);min-height:56px}
-nav.tabs a.on{color:var(--pri);box-shadow:inset 0 3px 0 var(--gr)}
+nav.tabs a.on{color:var(--pri);box-shadow:inset 0 3px 0 var(--lav)}
 nav.tabs a span{display:block;font-size:12px;font-weight:400}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--ln);background:var(--pn);color:var(--ink);cursor:pointer;font-weight:600;font-size:15px;text-decoration:none}
 .btn.pr{background:var(--pri);border-color:var(--pri);color:#fff}
@@ -73,7 +73,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mu);margin-bottom
 .hero{border:0;background:var(--hd);color:#fff}
 .hero .meta{color:#c9d8f0}
 .hero .big{font-size:clamp(19px,2.4vw,24px);line-height:1.35;margin:10px 0;white-space:pre-wrap}
-.hero .st.stable{background:transparent;color:#fff;border-color:#8fb0e0}
+.hero .st.stable{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
 
 .hero .tag{border-color:#ff8a72;color:#ff8a72}
 .title{font-size:clamp(28px,4vw,44px);font-weight:700;margin:4px 0 6px}
@@ -112,8 +112,8 @@ tr.off td{color:var(--mu)}
 .mar{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--ln)}.mar-t{font-weight:700;font-size:17px}.mar.late .mar-t{color:var(--ac)}.mar.due .mar-t{color:var(--pri)}.mar.done.ok .mar-t{color:var(--gr)}.mar-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mar-st{margin-top:4px;font-size:14px}.obs-i{border-top:1px solid var(--ln);padding-top:8px}.obs-i .chips .chip{min-height:44px}.obs-t{border-collapse:collapse;font-size:14px}.obs-t th,.obs-t td{border:1px solid var(--ln);padding:6px 8px;text-align:center;white-space:nowrap}.obs-t tbody th{text-align:left;font-weight:600}.obs-t td.bad{background:var(--acs);color:var(--ac);font-weight:700}.obs-t td.warn{background:light-dark(#fdf1dc,#3a2e14)}.nal{border:1px solid var(--ac);background:var(--acs);border-radius:10px;padding:8px 12px;margin-top:10px;font-weight:600}.nalc{color:var(--ac);font-weight:600;font-size:14px}
 .credit{text-align:center;font-size:13px;color:var(--mu);margin:18px 0 6px;letter-spacing:.2px}.credit b{color:var(--ink);font-weight:600}
 .credit-logo{display:block;width:96px;height:auto;margin:0 auto 6px;border-radius:12px;background:#fff;padding:4px}
-#lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto}.lk-in{width:min(340px,100%);text-align:center}.lk-logo{width:84px;height:84px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--gr)}.lk-name{font-weight:700;margin:8px 0 14px;color:var(--mu)}.lk-t{font-size:20px;font-weight:700}.lk-t small{display:block;font-size:14px;font-weight:400;color:var(--mu);margin-top:2px}.lk-p{font-size:14px;margin:8px 0 0}.lk-dots{display:flex;gap:14px;justify-content:center;margin:20px 0 6px}.lk-dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--pri)}.lk-dots i.on{background:var(--pri)}.lk-dots.bad i{border-color:var(--ac)}.lk-msg{min-height:22px;color:var(--ac);font-size:14px;margin-bottom:8px}.lk-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;justify-items:center}.lk-pad button{width:72px;height:72px;border-radius:50%;border:1px solid var(--ln);background:var(--pn);color:var(--ink);font-size:26px;font-weight:600;cursor:pointer}.lk-pad button:disabled{opacity:.4}.lk-pad .lk-txt{border:0;background:none;font-size:16px;color:var(--mu)}.lk-pad .lk-bio{font-size:24px;line-height:1}.lk-bio small{display:block;font-size:10px;color:var(--mu)}.lk-face{width:100%;min-height:60px;font-size:18px;flex-direction:column;gap:0;margin:16px 0 4px}.lk-face small{font-size:13px;font-weight:400;opacity:.9}.lk-forgot{margin-top:18px;background:none;border:0;color:var(--mu);text-decoration:underline;font-size:14px;cursor:pointer;min-height:44px}
-.aibox{border:1px solid light-dark(#cfd4ee,#323a5c);background:light-dark(#eceef6,#1d2236);border-radius:12px;padding:12px;margin:8px 0 14px}.btn.ai{background:light-dark(#4f46e5,#4a43b8);color:#fff;border-color:light-dark(#4f46e5,#4a43b8)}.btn.rec{background:#dc2626!important;color:#fff!important}
+#lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto}.lk-in{width:min(340px,100%);text-align:center}.lk-logo{width:84px;height:84px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--lav)}.lk-name{font-weight:700;margin:8px 0 14px;color:var(--mu)}.lk-t{font-size:20px;font-weight:700}.lk-t small{display:block;font-size:14px;font-weight:400;color:var(--mu);margin-top:2px}.lk-p{font-size:14px;margin:8px 0 0}.lk-dots{display:flex;gap:14px;justify-content:center;margin:20px 0 6px}.lk-dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--pri)}.lk-dots i.on{background:var(--pri)}.lk-dots.bad i{border-color:var(--ac)}.lk-msg{min-height:22px;color:var(--ac);font-size:14px;margin-bottom:8px}.lk-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;justify-items:center}.lk-pad button{width:72px;height:72px;border-radius:50%;border:1px solid var(--ln);background:var(--pn);color:var(--ink);font-size:26px;font-weight:600;cursor:pointer}.lk-pad button:disabled{opacity:.4}.lk-pad .lk-txt{border:0;background:none;font-size:16px;color:var(--mu)}.lk-pad .lk-bio{font-size:24px;line-height:1}.lk-bio small{display:block;font-size:10px;color:var(--mu)}.lk-face{width:100%;min-height:60px;font-size:18px;flex-direction:column;gap:0;margin:16px 0 4px}.lk-face small{font-size:13px;font-weight:400;opacity:.9}.lk-forgot{margin-top:18px;background:none;border:0;color:var(--mu);text-decoration:underline;font-size:14px;cursor:pointer;min-height:44px}
+.aibox{border:1px solid light-dark(#d9cfe9,#3a3352);background:light-dark(#f1ecf7,#221e30);border-radius:12px;padding:12px;margin:8px 0 14px}.btn.ai{background:light-dark(#6e5aa8,#5a4a90);color:#fff;border-color:light-dark(#6e5aa8,#5a4a90)}.btn.rec{background:#dc2626!important;color:#fff!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1601,7 +1601,7 @@ function makeDemo(){
 }
 
 /* ---------- auth ---------- */
-function authShell(){return `<div style="max-width:440px;margin:10px auto"><div style="text-align:center;margin-bottom:14px"><img src="${LOGO}" alt="Department logo" style="width:120px;height:120px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--gr)"><div class="title" style="font-size:28px;margin-top:10px">${APPNAME}</div><div class="muted">${esc((window.WARD_CONFIG||{}).sub||'')}</div></div><div class="panel" id="au"></div><div class="credit"><img src="${CLOGO}" alt="Elemam Clinic" class="credit-logo">Developed by <b>Mohamed Elemam</b></div></div>`}
+function authShell(){return `<div style="max-width:440px;margin:10px auto"><div style="text-align:center;margin-bottom:14px"><img src="${LOGO}" alt="Department logo" style="width:120px;height:120px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--lav)"><div class="title" style="font-size:28px;margin-top:10px">${APPNAME}</div><div class="muted">${esc((window.WARD_CONFIG||{}).sub||'')}</div></div><div class="panel" id="au"></div><div class="credit"><img src="${CLOGO}" alt="Elemam Clinic" class="credit-logo">Developed by <b>Mohamed Elemam</b></div></div>`}
 function authFill(){
   const g=S.gate,box=$('#au');
   if(g==='pending'||g==='blocked'){box.innerHTML=`<h2>${g==='pending'?'Waiting for approval':'No access'}</h2><p>${g==='pending'?'Your request was sent. The department admin will approve it soon — then open this page again.':'Your account is not active. Contact the department admin.'}</p><p class="muted">${esc(S.profile?.name||'')} ${esc(S.profile?.phone||'')}</p><div class="row"><button class="btn pr" data-a="recheck">Check again</button><button class="btn" data-a="logout">Log out</button></div>`;return}
