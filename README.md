@@ -24,6 +24,7 @@ A free, installable web app (PWA) for psychiatry departments: residents, consult
 
 ## Quick setup
 1. Supabase → new project → SQL Editor → run `schema.sql`.
+   Already running an older version? Run the three files in `supabase/migrations/` in order **before** you update `index.html`.
 2. Authentication → Email → turn **off** "Confirm email".
 3. Put your Project URL, anon key, department name and units in `config.js`.
 4. Upload the folder to Cloudflare Pages / Netlify / GitHub Pages.

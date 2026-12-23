@@ -196,6 +196,15 @@ label.fmiss::after,.note dt.nrt,.note dd.nr,.sec.secmiss{color:var(--amb)!import
 #qadd{background:var(--lav)!important}
 .pv-h{background:var(--hd)}.tl-d{color:var(--pri)}
 .warn{background:var(--ambs);color:var(--amb)}
+/* saving status, conflicts, copied text, risk not assessed */
+header .sync{cursor:pointer;border:0}.sync.bad{background:#b91c1c;color:#fff}
+.obt{font-size:12px;font-weight:600;white-space:nowrap}.obt.ok{color:var(--gr)}.obt.wait{color:light-dark(#92400e,#fbbf24)}.obt.bad{color:#b91c1c;border-color:#b91c1c}
+.obi{border:1px solid var(--ln);border-left:4px solid #d97706;border-radius:10px;padding:10px 12px;margin-top:10px}.obi.fail,.obi.conf{border-left-color:#b91c1c}
+.obc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}.obc>div{border:1px solid var(--ln);border-radius:8px;padding:8px 10px}.obv{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 8px;font-weight:600}
+.cpt,.cptag{font:inherit;font-size:12px;font-weight:600;color:light-dark(#92400e,#fbbf24);background:light-dark(#fff7e6,#3a2f16);border:1px solid light-dark(#e0b86a,#7a5c1e);border-radius:999px;padding:2px 9px}.cpt{cursor:pointer;min-height:28px;margin-left:4px}
+.tag.trk{border-color:#d97706;color:light-dark(#92400e,#fbbf24);background:light-dark(#fff7e6,#3a2f16)}
+#c-rs:has(option[value=""]:checked),#c-rv:has(option[value=""]:checked),#c-ra:has(option[value=""]:checked),#n-rs:has(option[value=""]:checked),#n-rv:has(option[value=""]:checked),#n-ra:has(option[value=""]:checked){border:2px solid #d97706}
+.aipv{font-size:13px;margin:0 0 8px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -712,10 +721,10 @@ ${body}<div id="sct" style="position:sticky;bottom:0;background:var(--pn);paddin
 function scVals(sc){const a=[];document.querySelectorAll('#modal .sci').forEach(e=>a[+e.dataset.i]=sc.kind==='yn'?(e.checked?1:0):+e.value);return a}
 function scLive(sid){const sc=SCALES.find(x=>x.id===sid);const a=scVals(sc);const t=scoreOf(sc,a);const [b,lv]=sc.band(t,a);const el=$('#sct');if(el)el.innerHTML=`<b style="font-size:22px">${sc.kind==='yn'?t+'/'+sc.items.length:t}${sc.max?' <span class="muted" style="font-size:14px">/ '+sc.max+'</span>':''}</b> — <span style="font-weight:600;color:${lv==='bad'?'#c0392b':lv==='warn'?'#b45309':'#1f7a35'}">${esc(b)}</span>`}
 async function scSave(sid){const sc=SCALES.find(x=>x.id===sid);const c=D().cases[S.cid];const a=scVals(sc);const t=scoreOf(sc,a);const [b,lv]=sc.band(t,a);const now=new Date().toISOString();
-  const rec={id:nid(),s:sid,items:a,total:t,band:b,lv,d:T(),at:now,by:myId()};const patch={scores:[...(c.scores||[]),rec],updatedAt:now};
-  if(sc.risk==='suicide'){const O=['None','Low','Moderate','High'];const lvl=a[3]||a[4]||a[5]?'High':a[2]?'Moderate':a[0]||a[1]?'Low':'None';if(O.indexOf(lvl)>O.indexOf(c.risk?.suicide||'None'))patch.risk={...(c.risk||{}),suicide:lvl}}
+  const rec={id:nid(),s:sid,items:a,total:t,band:b,lv,d:T(),at:now,by:myId()};const patch={scores:[...(c.scores||[]),rec],updatedAt:now},rk={};
+  if(sc.risk==='suicide'){const O=['None','Low','Moderate','High'];const lvl=a[3]||a[4]||a[5]?'High':a[2]?'Moderate':a[0]||a[1]?'Low':'None';if(O.indexOf(lvl)>O.indexOf(c.risk?.suicide||'None'))rk.suicide=lvl}
   if(isNurse()){if(await put('nursing/'+S.cid+'/'+T(),{['sc|'+rec.id]:rec},true)){closeModal();toast(sc.t+': '+t+' — '+b.split(' — ')[0])}return}
-  if(await put('cases/'+S.cid,patch,true)){closeModal();toast(sc.t+': '+t+' — '+b.split(' — ')[0])}}
+  if(await put('cases/'+S.cid,patch,true,{risk:rk})){closeModal();toast(sc.t+': '+t+' — '+b.split(' — ')[0])}}
 /* ---------- mixed Egyptian Arabic + English medical dictation ----------
    Doctors speak Arabic with English medical terms; speech-to-text writes those terms in Arabic letters.
    medNorm() turns them back into English: exact match first, then a consonant "skeleton" match that
@@ -1402,8 +1411,8 @@ const AI={imgs:[],rec:null,lang:null};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function aiBox(kind){AI.lang=AI.lang||LS.get('pw.dlang','ar-EG');return `<div class="aibox"><div class="row"><b>✨ ${kind==='batch'?'AI ward round · أوامر جماعية':'AI intake · إدخال ذكي'}</b><span class="sp"></span><span class="muted" style="font-size:12px">Review everything before saving</span></div>
 <p class="muted" style="margin:4px 0 8px;font-size:13px">${kind==='batch'?'Dictate or paste the round for several patients (عربي أو English), or snap the order sheet / lab printouts — each item is matched to its patient for you to confirm.':'Dictate the case, paste the WhatsApp history, or snap the referral / labs / drug chart — the form below is filled for you to review.'}</p>
-<div class="row" style="margin-bottom:8px">${SR?`<button class="btn sm" data-a="aiMic" id="aiMic" style="background:var(--pn)">🎤 Dictate</button><span class="muted" style="font-size:12px">عربي + English terms</span>`:''}<label class="btn sm" style="background:var(--pn);cursor:pointer">📷 Photos<input type="file" id="aiImg" accept="image/*" multiple style="display:none"></label><span id="aiImgs" class="muted" style="font-size:13px"></span></div>
-<textarea id="ai-t" dir="auto" placeholder="${kind==='batch'?'e.g. سرير ٣ محمود: أهدى، نام كويس، نزود أولانزابين ١٥. سرير ٧ نادية: ليثيوم ٠.٩، عرض باطنة للغدة…':'e.g. مريض ٢٧ سنة، ذكر، دخل إلزامي، هلاوس سمعية من ٣ شهور، كان على أولانزابين ١٠…'}" style="min-height:90px"></textarea>
+<p class="aipv">🔒 Say the <b>bed number</b>, not the name, and cover the name in photos · قول رقم السرير مش الاسم، وغطّي الاسم في الصور. Names the app knows are removed from the text before it is sent; it cannot remove them from photos.</p><div class="row" style="margin-bottom:8px">${SR?`<button class="btn sm" data-a="aiMic" id="aiMic" style="background:var(--pn)">🎤 Dictate</button><span class="muted" style="font-size:12px">عربي + English terms</span>`:''}<label class="btn sm" style="background:var(--pn);cursor:pointer">📷 Photos<input type="file" id="aiImg" accept="image/*" multiple style="display:none"></label><span id="aiImgs" class="muted" style="font-size:13px"></span></div>
+<textarea id="ai-t" dir="auto" placeholder="${kind==='batch'?'e.g. سرير ٣: أهدى، نام كويس، نزود أولانزابين ١٥. سرير ٧: ليثيوم ٠.٩، عرض باطنة للغدة…':'e.g. مريض ٢٧ سنة، ذكر، دخل إلزامي، هلاوس سمعية من ٣ شهور، كان على أولانزابين ١٠…'}" style="min-height:90px"></textarea>
 <div class="row" style="margin-top:8px"><button class="btn pr sm" data-a="${kind==='batch'?'aiBatch':'aiIntake'}" id="aiGo">✨ Analyze</button><span id="aiSt" class="muted" style="font-size:13px"></span></div><div id="aiOut"></div></div>`}
 function aiReset(){AI.imgs=[];aiStop()}
 function aiStop(){try{AI.rec?.stop()}catch{}AI.rec=null;const b=$('#aiMic');if(b){b.textContent='🎤 Dictate';b.classList.remove('rec')}}
@@ -1413,13 +1422,32 @@ function aiMic(){if(AI.rec)return aiStop();const r=new SR();r.lang='ar-EG';if(ty
   try{r.start();AI.rec=r;const b=$('#aiMic');b.textContent='⏹ Stop';b.classList.add('rec')}catch{toast('Dictation not available')}}
 async function aiAddImgs(files){for(const f of [...files].slice(0,8-AI.imgs.length)){try{AI.imgs.push(await shrink(f))}catch{toast('Could not read '+f.name)}}const el=$('#aiImgs');if(el)el.textContent=AI.imgs.length?AI.imgs.length+' photo'+(AI.imgs.length>1?'s':'')+' attached ✕':''}
 function shrink(f){return new Promise((ok,no)=>{const im=new Image();const u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1568/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({media_type:'image/jpeg',data:c.toDataURL('image/jpeg',0.85).split(',')[1]})};im.onerror=no;im.src=u})}
-async function aiCall(mode,extra){aiStop();const ta=$('#ai-t');if(ta)ta.value=medNorm(ta.value);const text=v('ai-t');if(!text&&!AI.imgs.length){toast('Dictate, type or attach a photo first');return null}
+/* names never leave the ward app: known patient names in the text become the bed number before it is sent */
+const aiCode=c=>String(c.name||'').split(/\s+/).filter(Boolean).map(w=>w[0].toUpperCase()+'.').join('')||'—';
+const NMA={'ب':'b','ت':'t','ط':'t','ث':'s','س':'s','ص':'s','ج':'g','غ':'g','ح':'h','ه':'h','خ':'x','د':'d','ض':'d','ذ':'z','ز':'z','ظ':'z','ر':'r','ش':'S','ف':'f','ق':'k','ك':'k','ل':'l','م':'m','ن':'n'};
+const isAr=w=>/[\u0621-\u064A]/.test(w);
+const nmNorm=w=>isAr(w)?w.replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه'):w.toLowerCase();
+const nmSk=w=>(isAr(w)?[...nmNorm(w).replace(/ه$/,'')].map(c=>NMA[c]||'').join(''):w.toLowerCase().replace(/sh/g,'S').replace(/kh/g,'x').replace(/gh/g,'g').replace(/th/g,'s').replace(/ph/g,'f').replace(/h$/,'').replace(/[qc]/g,'k').replace(/j/g,'g').replace(/v/g,'f').replace(/p/g,'b').replace(/[^bdfghklmnrstxzS]/g,'')).replace(/(.)\1+/g,'$1');
+function aiScrub(text,extra){let hid=0,found='';
+  const P=Object.entries(D().cases).filter(([,c])=>c.status!=='discharged').map(([id,c])=>({id,name:c.name||'',tag:c.bed?'[Bed '+c.bed+']':'['+aiCode(c)+']'}));if(extra)P.push({id:'new',name:extra,tag:'[name]'});
+  const ex=new Map(),sk=new Map(),add=(m,k,p)=>{if(k)(m.get(k)||m.set(k,new Set()).get(k)).add(p)};
+  P.forEach(p=>p.name.split(/[\s.]+/).filter(w=>w.length>=3).forEach(w=>{add(ex,nmNorm(w),p);const s=nmSk(w);if(s.length>=3)add(sk,(isAr(w)?'a':'l')+s,p)}));
+  text=text.replace(/((?:اسمه|اسمها|الاسم|اسم المريضة?|patient(?:'s)? name|name is|name)\s*[:：]?\s+)((?:[\p{L}]+[ ]?){1,3})/giu,(m,a,b)=>{const w=[];for(const x of b.trim().split(/\s+/)){if(/^(is|age|aged|male|female|and|with|no|عنده|عندها|سنه|سنة|من|دخل|دخلت|ذكر|انثى|أنثى|عمره|عمرها|بيشتكي|و)$/i.test(x))break;w.push(x)}if(!w.length)return m;found=found||w.join(' ');hid++;return a+'[name]'+b.slice(b.indexOf(w[w.length-1])+w[w.length-1].length)});
+  const hit=w=>{const c=[w];if(isAr(w))['و','ل','ب','ف','ال','لل'].forEach(p=>w.startsWith(p)&&w.length-p.length>=3&&c.push(w.slice(p.length)));
+    for(const x of c){const e=ex.get(nmNorm(x));if(e)return e}
+    if(isAr(w)||/^[A-Z]/.test(w))for(const x of c){const s=nmSk(x);const e=s.length>=3&&sk.get((isAr(x)?'l':'a')+s);if(e)return e}return null};
+  const parts=text.split(/([\p{L}\p{M}]+)/u);const out=[];
+  for(let i=0;i<parts.length;i++){const h=i%2?hit(parts[i]):null;if(!h){out.push(parts[i]);continue}
+    let set=h,j=i;while(/^\s+$/.test(parts[j+1]||'')&&parts[j+2]){const h2=hit(parts[j+2]);if(!h2)break;const both=[...set].filter(x=>h2.has(x));if(both.length)set=new Set(both);j+=2}
+    hid++;out.push(set.size===1?[...set][0].tag:'[name]');i=j}
+  return{text:out.join(''),hid,found}}
+async function aiCall(mode,extra){aiStop();const ta=$('#ai-t');if(ta)ta.value=medNorm(ta.value);const sc=aiScrub(v('ai-t'),mode==='intake'?v('c-name'):'');const text=sc.text;if(mode==='intake'&&sc.found&&!v('c-name')){const e=$('#c-name');if(e){e.value=sc.found;e.dispatchEvent(new Event('input',{bubbles:true}))}}if(!text&&!AI.imgs.length){toast('Dictate, type or attach a photo first');return null}
   if(S.demo||!S.sb){toast('AI works on the real ward only (not the sample data)');return null}
   if(!navigator.onLine){toast('AI needs internet — your text stays here');return null}
   const st=$('#aiSt'),go=$('#aiGo');st.textContent='Analysing… (10–40 s)';go.disabled=true;
   try{const r=await S.sb.functions.invoke('ai',{body:{mode,text,images:AI.imgs,...extra}});
     if(r.error){let m=r.error.message;try{m=(await r.error.context.json()).error||m}catch{}throw new Error(m)}
-    st.textContent='Done — review below';return r.data.result}
+    st.textContent='Done — review below'+(sc.hid?' · '+sc.hid+' name'+(sc.hid>1?'s':'')+' hidden before sending':'');return r.data.result}
   catch(e){st.textContent='';toast(String(e.message||e).slice(0,200));return null}finally{go.disabled=false}}
 const FREQ_OK=f=>FREQS.includes(f)?f:'OD',ROUTE_OK=r=>ROUTES.includes(r)?r:'PO';
 function aiDrug(m){const n=String(m.name||'').trim();const L=allDrugs();const lo=n.toLowerCase();
@@ -1427,14 +1455,14 @@ function aiDrug(m){const n=String(m.name||'').trim();const L=allDrugs();const lo
   return {id:nid(),n:x?x.n:n,c:x?x.c:'OTH',dose:String(m.strength||''),u:m.unit||x?.u||'mg',tabs:+m.perDose||1,f:FREQ_OK(m.frequency),r:ROUTE_OK(m.route),start:T(),dur:'ong',note:m.note||'',pre:!!m.beforeAdmission,active:true}}
 async function aiIntake(){const R=await aiCall('intake');if(!R)return;
   const set=(id,val)=>{const e=document.getElementById(id);if(e&&val){e.value=val;e.dispatchEvent(new Event('input',{bubbles:true}))}};
-  set('c-name',R.name);set('c-age',R.age);set('c-bed',R.bed);set('c-file',R.fileNo);set('c-dx',R.diagnosis);set('c-com',R.comorbidities);set('c-all',R.allergies);set('c-sum',R.summary);
+  if(!v('c-name')&&!/[\[\]]/.test(R.name||''))set('c-name',R.name);set('c-age',R.age);set('c-bed',R.bed);set('c-file',R.fileNo);set('c-dx',R.diagnosis);set('c-com',R.comorbidities);set('c-all',R.allergies);set('c-sum',R.summary);
   set('c-hx',[R.currentSymptoms,R.labs?'Labs / vitals: '+R.labs:''].filter(Boolean).join('\n'));
   if(R.sex)set('c-sex',R.sex);if(R.admissionType)set('c-legal',R.admissionType);
   [['c-rs',R.risk?.suicide],['c-rv',R.risk?.violence],['c-ra',R.risk?.abscond]].forEach(([i,x])=>x&&x!=='None'&&set(i,x));
   const add=(R.meds||[]).map(aiDrug).filter(m=>m.n&&!S.cf.meds.some(o=>o.n===m.n));S.cf.meds.push(...add);cfDraw();cfGlDraw();
   $('#aiOut').innerHTML=`<div class="guide" style="margin-top:8px">${add.length?`<div>💊 ${add.length} medication${add.length>1?'s':''} added — check doses below.</div>`:''}${(R.redFlags||[]).length?`<div style="color:#c0392b;margin-top:4px"><b>⚠ Red flags:</b> ${esc(R.redFlags.join(' · '))}</div>`:''}${(R.missing||[]).length?`<div style="margin-top:4px"><b>Still missing:</b> ${esc(R.missing.join(' · '))}</div>`:''}<div class="muted" style="margin-top:4px">Fields were filled from the AI. Review, correct, then Save case.</div></div>`;AI.imgs=[];$('#aiImgs').textContent=''}
 function aiRoundForm(){aiReset();modal(aiBox('batch')+'<div class="row" style="margin-top:12px"><button class="btn" data-a="close">Close</button></div>','airound')}
-async function aiBatch(b,only){const cases=Object.entries(D().cases).filter(([id,c])=>c.status!=='discharged'&&(!only||id===only)).map(([id,c])=>({id,name:c.name,bed:c.bed,unit:c.unit||'',dx:c.dx}));
+async function aiBatch(b,only){const cases=Object.entries(D().cases).filter(([id,c])=>c.status!=='discharged'&&(!only||id===only)).map(([id,c])=>({id,name:aiCode(c),bed:c.bed,unit:c.unit||'',dx:c.dx}));
   const R=await aiCall('batch',{cases});if(!R)return;S.aiU=(R.updates||[]).map(u=>({...u,ok:!!D().cases[u.caseId]}));
   $('#aiOut').innerHTML=`<div class="sec">Proposed updates — untick anything wrong</div>${S.aiU.map((u,i)=>{const c=D().cases[u.caseId];return `<div style="border:1px solid var(--ln);border-radius:10px;padding:10px;margin-top:8px"><label style="display:flex;gap:10px;align-items:flex-start;color:inherit;font-size:15px"><input type="checkbox" class="aiu" data-i="${i}" style="width:22px;min-height:22px;flex:none" ${u.ok?'checked':'disabled'}><span><b>${c?esc(c.name)+' · Bed '+esc(c.bed||'–'):'⚠ Not matched: '+esc(u.patient)}</b>${u.status?' '+stChip(u.status):''}
 ${u.summary?`<div>${esc(u.summary)}</div>`:''}${u.plan?`<div class="muted">Plan: ${esc(u.plan)}</div>`:''}${u.vitalsLabs?`<div class="muted">Vitals/labs: ${esc(u.vitalsLabs)}</div>`:''}
@@ -1442,15 +1470,15 @@ ${(u.medChanges||[]).map(m=>`<div>💊 ${esc(m.action)} ${esc(m.name)} ${esc(m.s
 ${(R.unmatched||[]).length?`<p class="warn">Not matched: ${esc(R.unmatched.join(' · '))}</p>`:''}
 <div class="row" style="margin-top:12px"><button class="btn pr" data-a="aiApply">Apply ticked updates</button></div>`}
 async function aiApply(){const pick=[...document.querySelectorAll('.aiu')].filter(x=>x.checked).map(x=>S.aiU[+x.dataset.i]);let n=0;const by=myId(),now=new Date().toISOString(),d=T();
-  for(const u of pick){const c=D().cases[u.caseId];if(!c)continue;const old=(D().notes[u.caseId]||{})[d]||{};
-    const note={summary:u.summary||old.summary||'',plan:[old.plan,u.plan].filter(Boolean).join('\n'),vitals:[old.vitals,u.vitalsLabs].filter(Boolean).join('\n'),status:u.status||old.status||c.status,by:old.by||by,editedBy:by,updatedAt:now,comments:old.comments||[]};
-    await put('cases/'+u.caseId+'/notes/'+d,note,true);
+  for(const u of pick){const c=D().cases[u.caseId];if(!c)continue;const key=myKey(u.caseId,d),old=(D().notes[u.caseId]||{})[key]||{};
+    const note={...old,date:d,ai:true,rk:2,risk:old.risk||{},createdAt:old.createdAt||now,summary:u.summary||old.summary||'',plan:[old.plan,u.plan].filter(Boolean).join('\n'),vitals:[old.vitals,u.vitalsLabs].filter(Boolean).join('\n'),status:u.status||old.status||c.status,by:old.by||by,editedBy:by,updatedAt:now,comments:old.comments||[]};
+    if(!await put('cases/'+u.caseId+'/notes/'+key,note,false,{was:old.updatedAt??null}))continue;
     const meds=(c.meds||[]).map(m=>({...m}));const log=[...(c.medLog||[])];
     for(const m of u.medChanges||[]){const nm=aiDrug(m);const i=meds.findIndex(o=>o.active&&o.n===nm.n);
-      if(m.action==='stop'&&i>=0){meds[i]={...meds[i],active:false,stop:d,why:m.note||'Stopped on round'};log.push({d,by,t:`Stopped ${nm.n} (AI round)`})}
-      else if(m.action==='change'&&i>=0){const o=meds[i];meds[i]={...o,dose:nm.dose||o.dose,tabs:nm.tabs,f:nm.f,r:nm.r};log.push({d,by,t:`Changed ${nm.n}: ${doseTxt(o)} ${o.f} → ${doseTxt(meds[i])} ${meds[i].f}`})}
-      else if(m.action!=='stop'){nm.pre=false;meds.push(nm);log.push({d,by,t:`Started: ${nm.n} ${doseTxt(nm)} ${nm.f} ${nm.r}`})}}
-    const cu={meds,medLog:log,lastNote:{date:d,by:note.by,status:note.status},updatedAt:now};if(u.summary){cu.summary=u.summary;cu.summaryAt=now;cu.summaryBy=by}if(u.status)cu.status=u.status;
+      if(m.action==='stop'&&i>=0){meds[i]={...meds[i],active:false,stop:d,why:m.note||'Stopped on round'};log.push({m:meds[i].id,d,by,t:`Stopped ${nm.n} (AI round)`})}
+      else if(m.action==='change'&&i>=0){const o=meds[i];meds[i]={...o,dose:nm.dose||o.dose,tabs:nm.tabs,f:nm.f,r:nm.r};log.push({m:o.id,d,by,t:`Changed ${nm.n}: ${doseTxt(o)} ${o.f} → ${doseTxt(meds[i])} ${meds[i].f}`})}
+      else if(m.action!=='stop'){nm.pre=false;meds.push(nm);log.push({m:nm.id,d,by,t:`Started: ${nm.n} ${doseTxt(nm)} ${nm.f} ${nm.r}`})}}
+    const cu={meds,medLog:log,lastNote:{date:d,by:note.by,status:note.status,at:now},updatedAt:now};if(u.summary){cu.summary=u.summary;cu.summaryAt=now;cu.summaryBy=by}if(u.status){cu.status=u.status;cu.statusAt=now;if(u.status==='discharged'&&c.status!=='discharged')cu.dischargedOn=d}
     if(u.consult?.specialty)cu.consults=[...(c.consults||[]),{id:nid(),spec:u.consult.specialty,urgency:'routine',requested:d,reason:u.consult.reason,status:'pending',by,at:now}];
     if(await put('cases/'+u.caseId,cu,true))n++}
   closeModal();toast(n+' patient'+(n===1?'':'s')+' updated from the round')}
@@ -1673,7 +1701,7 @@ ${pg.length?`<div class="sec">PRN given</div>${pg.map(p=>`<div style="padding:4p
 }
 function obsForm(id,c,cs){const sh=S.nsh||cs.s,d=S.nsh?(S.nshD||cs.d):cs.d,o=nurDay(id,d)['s|'+sh]||{};const key=id+d+sh+(o.at||'');if(S.nobK!==key){S.nobK=key;S.nob={...o}}
   const chips=(k,opts,cur)=>`<div class="chips" style="margin:4px 0 10px">${opts.map(([v,l])=>`<button type="button" class="chip ${String(cur??'')===String(v)?'on':''}" data-a="nOb" data-k="${k}" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>`;
-  const wd=/depend|withdraw|alcohol|opioid|heroin|tramadol|substance|use disorder/i.test(c.dx||'')||/addiction/i.test(c.unit||'');
+  const wd=c.wd||/depend|withdraw|alcohol|opioid|heroin|tramadol|substance|use disorder/i.test(c.dx||'')||/addiction/i.test(c.unit||'');
   return `<div class="panel"><div class="row"><h2 style="margin:0">Shift note</h2><span class="sp"></span>${SHIFTS.map(([s,en,ar])=>`<button class="chip ${s===sh?'on':''}" data-a="nSh" data-s="${s}">${en} · ${ar}</button>`).join('')}</div>
 <p class="muted" style="margin:6px 0 10px">${esc(fDW(d))} · tap to rate — writing is optional${o.by?` · last saved by ${esc(dname(o.by)||'')} ${esc(fT(o.at))}`:''}</p>
 <div class="obs-i"><b>Sleep · النوم</b><div class="row" style="margin:4px 0"><label style="display:flex;gap:8px;align-items:center;color:inherit">Hours <input id="nb-sh" type="number" min="0" max="16" step="0.5" value="${esc(o.sleepH??'')}" style="width:90px"></label></div>${chips('sleepQ',SLEEPQ,S.nob.sleepQ)}</div>
@@ -1818,8 +1846,8 @@ const PICK={
    ['Monitoring',0,['Vitals monitoring','Maintain observation level','Increase observation','Reduce observation','Lithium level','CBC','Lipid profile & RBS','ECG','LFT & KFT','Urine drug screen']],
    ['Other',0,['Consult internal medicine','Consult neurology','Consider ECT','Family meeting','Psychoeducation','Home leave','Plan discharge','Discharge today']]]};
 const MSE_NORMAL={'n-app':'Well-kempt, Cooperative, Good eye contact, Rapport easily established, Calm','n-sp':'Normal rate, Normal volume, Normal amount, Coherent, Relevant',
- 'n-mood':'Euthymic mood, Euthymic affect, Reactive, Congruent with mood','n-th':'Logical, goal-directed, No delusions, No suicidal ideation, No homicidal ideation',
- 'n-pe':'No perceptual disturbance','n-cog':'Alert, Oriented ×3, Attention intact, Memory grossly intact','n-ins':'Full insight, Accepts treatment, Judgement intact'};
+ 'n-mood':'Euthymic mood, Euthymic affect, Reactive, Congruent with mood','n-th':'Logical, goal-directed, No delusions',
+ 'n-pe':'No perceptual disturbance','n-cog':'Alert, Oriented ×3, Attention intact, Memory grossly intact'}; // SI/HI and insight are never filled automatically
 const pkSplit=s=>String(s||'').split(/\s*[,;]\s*(?![^(]*\))/).map(x=>x.trim()).filter(Boolean);
 // "Logical, goal-directed" contains a comma: keep it as one item
 function pkItems(id,s){const all=(PICK[id]||[]).flatMap(g=>g[2]);let t=String(s||'');const out=[];
@@ -1839,9 +1867,9 @@ function pkToggle(b){const id=b.dataset.f,t=b.dataset.t,f=document.getElementByI
 function pkSet(map){Object.entries(map).forEach(([id,val])=>{const f=document.getElementById(id);if(f&&val!=null){f.value=val;f.dispatchEvent(new Event('input',{bubbles:true}));pkSync(id)}})}
 document.addEventListener('input',e=>{if(e.target.id&&PICK[e.target.id])pkSync(e.target.id)});
 const PA={pk:pkToggle,
-  mseNormal:()=>{pkSet(MSE_NORMAL);toast('Normal MSE filled — edit what differs')},
+  mseNormal:()=>{pkSet(MSE_NORMAL);toast('Normal MSE filled. SI/HI, insight and risk are left for you to tap · SI/HI والبصيرة والخطورة بإيدك',5000)},
   msePrev:()=>{const p=notesOf(S.cid).find(x=>x.date<($('[data-a=saveNote]')?.dataset.d||T()));const m=p?.mse;if(!m)return toast('No previous note to copy');
-    pkSet({'n-app':m.app,'n-sp':m.speech,'n-mood':m.mood,'n-th':m.thought,'n-pe':m.perc,'n-cog':m.cog,'n-ins':m.insight});toast('Copied MSE from '+fD(p.date)+' — tap to change')}};
+    cpSet({'n-app':m.app,'n-sp':m.speech,'n-mood':m.mood,'n-th':noSI(m.thought),'n-pe':m.perc,'n-cog':m.cog},p.date);toast('Copied MSE from '+fD(p.date)+'. SI/HI, insight and risk are not copied: assess today',5000)}};
 /* ---------- Admission history: guided, tap-first, scientific order (saved step by step in cases.data.hist) ---------- */
 const HX_MSE={'h-app':'n-app','h-sp':'n-sp','h-mood':'n-mood','h-th':'n-th','h-pe':'n-pe','h-cog':'n-cog','h-ins':'n-ins'};
 const HX=[
@@ -1900,15 +1928,15 @@ async function saveHx(b){const cid=S.hxc,c=D().cases[cid];if(!c)return closeModa
   HX[S.hxs].f.forEach(([id])=>{const e=document.getElementById(id);if(e)S.hx[id]=e.value.trim()});
   const u={hist:{...S.hx},histAt:new Date().toISOString(),histBy:myId(),updatedAt:new Date().toISOString()};
   const r=S.hx['h-risk']||'';const lv=k=>{const m=r.match(new RegExp(k+' risk: (low|moderate|high)','i'));return m?m[1][0].toUpperCase()+m[1].slice(1):null};
-  const rk={...(c.risk||{})};let rc=0;[['suicide','Suicide'],['violence','Violence'],['abscond','Absconding']].forEach(([k,l])=>{const x=lv(l);if(x&&rk[k]!==x){rk[k]=x;rc++}});if(rc)u.risk=rk;
+  const rk={};if(r!==((c.hist||{})['h-risk']||''))RK.forEach(([k,l])=>{const x=lv(l);if(x)rk[k]=x});
   if(!c.comorb&&S.hx['h-mh']&&!/^No medical illness$/i.test(S.hx['h-mh']))u.comorb=S.hx['h-mh'];
-  if(!(await put('cases/'+cid,u,true)))return;LS.del('pw.draft.hx-'+cid+'-'+S.hxs);
+  if(!(await put('cases/'+cid,u,true,{risk:rk})))return;LS.del('pw.draft.hx-'+cid+'-'+S.hxs);
   const go=b?.dataset.go;if(exit||go==='done'||go==null){closeModal();toast(go==='done'?'Admission history saved':'Saved');if(S.view==='case')render();return}
   hxForm(cid,Math.max(0,Math.min(HX.length-1,+go)))}
 function hxPanel(id,c){const h=c.hist||{},n=hxDone(c);
   return `<div class="panel"><div class="row"><h2 style="margin:0">Admission history</h2><span class="sp"></span><span class="muted">${n}/${HX.length} sections</span><button class="btn pr sm" data-a="hxOpen" data-s="${Math.max(0,HX.findIndex(s=>!s.f.some(([k])=>h[k])))}">${n?'Edit / continue':'Start'}</button></div>
 ${n?HX.map((s,i)=>{const any=s.f.some(([k])=>h[k]);return `<div class="sec ${any?'':'secmiss'}">${i+1}. ${esc(s.t)}${any?'':' · ⚠ not done'}</div>`+(any?`<div class="note"><dl>${s.f.map(([k,l])=>h[k]?`<dt>${esc(l)}</dt><dd>${esc(h[k])}</dd>`:`<dt class="nrt">${esc(l)}</dt><dd class="nr">⚠ Not answered · ما اتسألش</dd>`).join('')}</dl></div>`:`<button class="btn sm" data-a="hxOpen" data-s="${i}">Fill this section</button>`)}).join('')+(c.histAt?`<p class="meta">Last updated ${esc(fT(c.histAt))}${c.histBy?' by '+esc(dname(c.histBy)):''}</p>`:''):'<p class="muted">No admission history yet. Tap Start: it goes step by step and is mostly tapping.</p>'}</div>`}
-const HA={saveHx,hxOpen:b=>hxForm(S.cid,+(b.dataset.s||0)),hxNormal:()=>{pkSet(Object.fromEntries(Object.entries(HX_MSE).map(([h,n])=>[h,MSE_NORMAL[n]])));toast('Normal MSE filled — edit what differs')}};
+const HA={saveHx,hxOpen:b=>hxForm(S.cid,+(b.dataset.s||0)),hxNormal:()=>{pkSet(Object.fromEntries(Object.entries(HX_MSE).map(([h,n])=>[h,MSE_NORMAL[n]])));toast('Normal MSE filled. SI/HI and insight are left for you to tap',5000)}};
 /* ---------- Ward-round tools: pending orders, present mode, prev/next, stable-note shortcut, timeline ---------- */
 const tasksOf=c=>c?.tasks||[];const pendT=c=>tasksOf(c).filter(t=>!t.done);
 const TK_WHEN=[['','Any time'],['now','Now / urgent'],['shift','This shift'],['today','Today'],['tmr','Tomorrow AM']];
@@ -1918,7 +1946,7 @@ function cLabel(id){const c=D().cases[id]||{};return c.bed?'Bed '+c.bed:(c.name|
 function navH(id){const L=wardOrder(),i=L.indexOf(id);if(i<0||L.length<2)return '';const p=L[(i-1+L.length)%L.length],n=L[(i+1)%L.length];
   return `<div class="cnav"><button class="btn sm" data-a="go" data-h="case-${esc(p)}">‹ ${esc(cLabel(p))}</button><span class="muted">${i+1} / ${L.length}</span><button class="btn sm" data-a="go" data-h="case-${esc(n)}">${esc(cLabel(n))} ›</button></div>`}
 function tkLine(t){const w=TK_WHEN.find(x=>x[0]===t.w);return `<div class="tk ${t.done?'done':''} ${t.w==='now'&&!t.done?'urg':''}"><label class="tkc"><input type="checkbox" data-a="tkDone" data-k="${esc(t.id)}" ${t.done?'checked':''}><span><b>${esc(t.t)}</b>${w&&w[0]?` <span class="tag">${esc(w[1])}</span>`:''}<div class="meta">${esc(dname(t.by)||'')} · ${esc(fT(t.at))}${t.done?' · ✓ '+esc(dname(t.doneBy)||'')+' '+esc(fT(t.doneAt)):''}</div></span></label>${t.done?'':`<button class="btn sm" data-a="tkDel" data-k="${esc(t.id)}" aria-label="Remove">✕</button>`}</div>`}
-function tasksPanel(id,c){const p=pendT(c),d=tasksOf(c).filter(t=>t.done).slice(-20).reverse();const pl=((D().notes[id]||{})[T()]||{}).plan||'';
+function tasksPanel(id,c){const p=pendT(c),d=tasksOf(c).filter(t=>t.done).slice(-20).reverse();const pl=dayNote(id,T())?.plan||'';
   return `<div class="panel"><h2>Pending orders · watchlist</h2>
 <div class="row" style="gap:6px;flex-wrap:nowrap"><input id="tk-t" placeholder="e.g. Repeat lithium level tomorrow 8 AM" style="flex:1;min-width:0"><select id="tk-w" style="width:auto;max-width:42%">${TK_WHEN.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('')}</select><button class="btn pr" data-a="tkAdd">Add</button></div>
 <div class="pkg" style="margin:8px 0">${TK_QUICK.map(t=>`<button type="button" class="pkc" data-a="tkAdd" data-t="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>
@@ -1929,17 +1957,17 @@ async function tkSave(L){const c=D().cases[S.cid];if(!c)return;if(await put('cas
 async function tkAdd(b){const items=b.dataset.t?[b.dataset.t]:[v('tk-t')].filter(Boolean);if(!items.length)return toast('Type an order or tap one');const c=D().cases[S.cid];const now=new Date().toISOString();
   const have=new Set(pendT(c).map(t=>t.t.toLowerCase()));const add=items.filter(t=>!have.has(t.toLowerCase())).map(t=>({id:nid(),t,w:b.dataset.t?'':v('tk-w'),by:myId(),at:now,done:false}));
   if(!add.length)return toast('Already pending');await tkSave([...tasksOf(c),...add]);toast(add.length===1?'Order added':add.length+' orders added')}
-async function tkPlan(){const c=D().cases[S.cid];const pl=((D().notes[S.cid]||{})[T()]||{}).plan||'';const items=pl.split(/\n|,(?![^(]*\))|;/).map(x=>x.trim().replace(/\.$/,'')).filter(x=>x&&!/^continue same treatment$/i.test(x));
+async function tkPlan(){const c=D().cases[S.cid];const pl=dayNotes(S.cid,T()).map(n=>n.plan).filter(Boolean).join('\n');const items=pl.split(/\n|,(?![^(]*\))|;/).map(x=>x.trim().replace(/\.$/,'')).filter(x=>x&&!/^continue same treatment$/i.test(x));
   const have=new Set(pendT(c).map(t=>t.t.toLowerCase()));const now=new Date().toISOString();const add=items.filter(t=>!have.has(t.toLowerCase())).map(t=>({id:nid(),t,w:'today',by:myId(),at:now,done:false,src:'plan'}));
   if(!add.length)return toast('Nothing new in today\'s plan');await tkSave([...tasksOf(c),...add]);toast(add.length+' orders from today\'s plan')}
 async function tkDone(b){const c=D().cases[S.cid];const now=new Date().toISOString();await tkSave(tasksOf(c).map(t=>t.id===b.dataset.k?{...t,done:!t.done,doneBy:t.done?null:myId(),doneAt:t.done?null:now}:t))}
 async function tkDel(b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Remove?';return}await tkSave(tasksOf(D().cases[S.cid]).filter(t=>t.id!==b.dataset.k))}
 /* one-tap stable note: opens today's note pre-filled from the last note, for review */
-function stableNote(){const id=S.cid,c=D().cases[id];const prev=notesOf(id).find(x=>x.date<T());if((D().notes[id]||{})[T()])return toast('Today\'s note already exists — edit it');
+function stableNote(){const id=S.cid,c=D().cases[id];const prev=notesOf(id).find(x=>x.date<T());if(myNote(id,T()))return toast('Your note for today already exists — edit it');
   if(!prev)return toast('No previous note to copy — write the first note');noteForm(T());const m=prev.mse||{};
-  pkSet({'n-app':m.app,'n-sp':m.speech,'n-mood':m.mood,'n-th':m.thought,'n-pe':m.perc,'n-cog':m.cog,'n-ins':m.insight,'n-sum':'No change from '+fD(prev.date)+(prev.summary?': '+prev.summary:''),'n-imp':prev.impression||'','n-plan':'Continue same treatment','n-adh':prev.adherence||''});
-  const st=$('#n-st');if(st)st.value=prev.status||c.status||'stable';const r=prev.risk||c.risk||{};[['n-rs',r.suicide],['n-rv',r.violence],['n-ra',r.abscond]].forEach(([i,x])=>{const e=$('#'+i);if(e&&x)e.value=x});S.mdirty=true;
-  toast('Copied from '+fD(prev.date)+' — check, change what differs, Save')}
+  cpSet({'n-app':m.app,'n-sp':m.speech,'n-mood':m.mood,'n-th':noSI(m.thought),'n-pe':m.perc,'n-cog':m.cog,'n-sum':'No change from '+fD(prev.date)+(noSI(prev.summary)?': '+noSI(prev.summary):''),'n-imp':noSI(prev.impression),'n-adh':prev.adherence||''},prev.date);pkSet({'n-plan':'Continue same treatment'});
+  const st=$('#n-st');if(st)st.value=prev.status||c.status||'stable';S.mdirty=true;
+  toast('Copied from '+fD(prev.date)+'. Now tap SI/HI, insight and risk for today, then Save · SI/HI والخطورة بإيدك',6000)}
 /* present mode: whole case on one screen, large print */
 function presentH(id){const c=D().cases[id];if(!c)return '';const ns=notesOf(id),n=ns[0]||{},m=n.mse||{},h=c.hist||{};const day=c.admitted?dd(c.admitted,T())+1:'';
   const act=(c.meds||[]).filter(x=>x.active);const sc=(c.scores||[]).slice(-4).reverse();const kp=(c.consults||[]).filter(k=>k.status==='pending');
@@ -1956,7 +1984,7 @@ function pvGo(b){const L=wardOrder(),i=L.indexOf(S.pv);if(i<0)return;pvOpen(L[(i
 /* timeline */
 function timelinePanel(id,c){const E=[];const add=(d,ic,t,sub)=>{if(d)E.push({d:String(d),ic,t,sub})};
   add(c.admitted,'🏥','Admitted'+(c.legal?' · '+c.legal:''),c.dx);if(c.histAt)add(c.histAt.slice(0,10),'📝','Admission history updated',hxDone(c)+'/'+HX.length+' sections');
-  notesOf(id).forEach(n=>add(n.date,'🗒','Progress note · '+(STATUS[n.status]||n.status||''),n.summary));
+  notesOf(id).forEach(n=>add(n.date,'🗒','Progress note · '+(STATUS[n.status]||n.status||'')+(dname(n.by)?' · '+dname(n.by):''),n.summary));
   (c.medLog||[]).forEach(x=>add(x.d,'💊',x.t,dname(x.by)));
   (c.consults||[]).forEach(k=>{add(k.requested,'🩺','Consult requested · '+specEn(k.spec),k.reason);if(k.status==='seen')add(k.seenOn,'✅','Consult seen · '+specEn(k.spec),k.opinion)});
   (c.scores||[]).forEach(x=>add(x.d,'📊',(SCALES.find(s=>s.id===x.s)?.t||x.s)+': '+x.total,x.band));
@@ -1979,7 +2007,9 @@ const fDW=s=>s?pd(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',m
 const fT=iso=>{try{return new Date(iso).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch{return''}};
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const T=()=>ymd();
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+// patient data (cached ward, drafts) goes to the encrypted store; only settings stay in localStorage
+const SXK=/^pw\.(cache$|draft\.)/;
+const LS={get(k,d){try{const v=SXK.test(k)?SX.m.get(sxName(k)):localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){if(SXK.test(k)){k=sxName(k);SX.m.set(k,JSON.stringify(v));sxMark(k);return}try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){if(SXK.test(k)){k=sxName(k);SX.m.delete(k);sxMark(k);return}try{localStorage.removeItem(k)}catch{}}};
 
 const DB_DRUGS=DRUGS.map(r=>({n:r[0],c:r[1],s:r[2],r:r[3],d:String(r[4]).split(','),f:r[5],rg:r[6],nt:r[7]||'',u:r[8]||'mg',brand:BRANDS[r[0]]||''}));
 const PERDAY={'OD':1,'OD (morning)':1,'ON (night)':1,'BID':2,'Every 12 h':2,'TID':3,'Every 8 h':3,'QID':4,'Every 6 h':4};
@@ -1999,58 +2029,187 @@ const APPNAME=(window.WARD_CONFIG||{}).name||'Psychiatry Ward';
 const LOGO=document.querySelector('.logo')?.src||'';
 const isAdmin=()=>!!S.demo||S.canEdit;
 const dname=id=>{const d=D().doctors[id];return d?d.name:''};
-const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3200)};
+const holdToast=m=>{toast.hold=0;toast(m,6000);toast.hold=Date.now()+1500};
+const toast=(m,ms=3200)=>{if(Date.now()<(toast.hold||0))return;const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',ms)};
 
 /* ---------- data layer ---------- */
-function memPut(path,data,merge){
-  const p=path.split('/'),x=D();
-  if(p[0]==='cases'&&p[2]==='notes'){(x.notes[p[1]]??={});const o=x.notes[p[1]][p[3]];x.notes[p[1]][p[3]]=data===null?undefined:merge?{...o,...data}:data;if(data===null)delete x.notes[p[1]][p[3]];return}
+/* Encrypted phone storage: cached ward, unsent changes and drafts live in IndexedDB, AES-GCM encrypted with a key the browser will not export. */
+const SX={m:new Map(),db:null,key:null,ok:false,dirty:new Set(),t:0};
+const sxName=k=>k.startsWith('pw.draft.')?k+'@'+(S.meId||''):k;
+const sxOpen=()=>new Promise((ok,no)=>{const r=indexedDB.open('pw-safe',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('k')};r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();ok(r.result)};r.onerror=()=>no(r.error);r.onblocked=()=>no(new Error('storage blocked'))});
+async function sxTx(st,mode,f){for(let i=0;;i++){try{SX.db??=await sxOpen();
+  return await new Promise((ok,no)=>{const t=SX.db.transaction(st,mode);const r=f(t.objectStore(st));t.oncomplete=()=>ok(r?.result);t.onerror=t.onabort=()=>no(t.error||new Error('storage error'))})}
+  catch(e){SX.db=null;if(i||/quota/i.test(e?.name||''))throw e}}}
+async function sxKey(){if(SX.key)return SX.key;let k=await sxTx('k','readonly',s=>s.get('main'));
+  if(!k){const n=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);try{await sxTx('k','readwrite',s=>s.add(n,'main'))}catch{}k=await sxTx('k','readonly',s=>s.get('main'))}
+  if(!k)throw new Error('no key');return SX.key=k}
+async function sxPut(k,str){const key=await sxKey(),iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(str));await sxTx('kv','readwrite',s=>s.put({iv,ct},k))}
+const sxDel=k=>sxTx('kv','readwrite',s=>s.delete(k));
+async function sxAll(pre){const key=await sxKey();const R=pre?IDBKeyRange.bound(pre,pre+'\uffff'):null;const ks=await sxTx('kv','readonly',s=>s.getAllKeys(R)),vs=await sxTx('kv','readonly',s=>s.getAll(R));const out=[];
+  for(let i=0;i<ks.length;i++){try{out.push([ks[i],new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:vs[i].iv},key,vs[i].ct))])}catch{}}return out}
+function sxMark(k){SX.dirty.add(k);clearTimeout(SX.t);SX.t=setTimeout(sxFlush,250)}
+async function sxFlush(){const L=[...SX.dirty];SX.dirty.clear();for(const k of L){try{SX.m.has(k)?await sxPut(k,SX.m.get(k)):await sxDel(k)}catch{}}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')sxFlush()});addEventListener('pagehide',()=>sxFlush());
+async function sxInit(){
+  try{await Promise.race([(async()=>{for(const [k,v] of await sxAll())if(!k.startsWith('q|'))SX.m.set(k,v);await obReload();await sxMigrate();SX.ok=true})(),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),5000))])}catch{SX.ok=false}
+  try{navigator.storage?.persist?.()}catch{}}
+/* one-time move of the old unencrypted copies out of localStorage */
+async function sxMigrate(){const raw=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};const ks=Object.keys(localStorage);const uid=raw('pw.cache')?.uid||raw('pw.lock')?.uid||'';
+  for(const o of raw('pw.queue')||[]){const n=legacyOp(o,uid);await sxPut('q|'+n.id,JSON.stringify(n));OB.L.push(n)}
+  localStorage.removeItem('pw.queue');
+  for(const k of ks){if(k==='pw.cache'||k.startsWith('pw.draft.')){const n=k==='pw.cache'?k:k+'@'+uid,v=localStorage.getItem(k);if(v&&!SX.m.has(n)){await sxPut(n,v);SX.m.set(n,v)}localStorage.removeItem(k)}}}
+function legacyOp(o,uid){const p=o.path.split('/');const n={id:nid(),n:obSeq(),uid,path:o.path,at:o.at||Date.now(),st:'wait'};
+  if(p[0]==='cases'&&!p[2]){const at=new Date(n.at).toISOString(),ops={set:{},items:{},sub:{}};if(!o.merge)n.orCreate=o.data;
+    Object.entries(o.data).forEach(([k,v])=>{if(IT.includes(k))ops.items[k]={add:v||[],patch:v||[]};else if(k==='medLog')return;else if(k==='hist')ops.sub.hist={set:v||{}};else if(k==='risk')ops.sub.risk={set:Object.fromEntries(Object.entries(v||{}).filter(([,x])=>x&&x!=='None')),at,by:uid};else ops.set[k]=v});n.ops=ops;return n}
+  n.data=o.data;n.merge=!!o.merge;if(p[2]==='notes'){n.was=null;if(o.merge&&o.data.comments&&!o.data.summary){n.cm=true;n.data={id:nid(),...o.data.comments[o.data.comments.length-1]}}}return n}
+
+/* Changes to a case are sent as small operations, so two doctors working on the same patient never overwrite each other. */
+const IT=['meds','tasks','consults','scores'];
+const NOCHK=/^(id|at|by|start|stop|updatedAt|done|doneAt|doneBy|seenBy)$/;
+const same=(a,b)=>JSON.stringify(a??'')===JSON.stringify(b??'');
+const nn=x=>x===undefined?null:x;
+function caseOps(old,data,opt={}){
+  if(!old)return{create:{...data,medLog:(data.medLog||[]).map(x=>({id:nid(),...x}))}};
+  const o={set:{},items:{},sub:{}},now=new Date().toISOString();
+  for(const k in data){const a=old[k],b=data[k];if(k==='risk'||same(a,b))continue;
+    if(IT.includes(k)){const A=new Map((a||[]).map(x=>[x.id,x])),ids=new Set((b||[]).map(x=>x.id)),q={add:[],patch:[],del:(a||[]).filter(x=>!ids.has(x.id)).map(x=>x.id)};
+      (b||[]).forEach(x=>{const y=A.get(x.id);if(!y){q.add.push(x);return}const p={id:x.id},w={};for(const f of new Set([...Object.keys(x),...Object.keys(y)]))if(!same(x[f],y[f])){p[f]=nn(x[f]);if(!NOCHK.test(f)&&k!=='tasks')w[f]=nn(y[f])}
+        if(Object.keys(p).length>1){if(Object.keys(w).length)p._was=w;q.patch.push(p)}});
+      o.items[k]=q}
+    else if(k==='medLog')o.items.medLog={add:b.slice((a||[]).length).map(x=>({id:nid(),...x}))};
+    else if(k==='hist'){const s={},w={};for(const f in b)if(!same((a||{})[f],b[f])){s[f]=b[f];w[f]=nn((a||{})[f])}if(Object.keys(s).length)o.sub.hist={set:s,was:w}}
+    else o.set[k]=nn(b)}
+  if(opt.was)o.was=opt.was;
+  if(opt.risk&&Object.keys(opt.risk).length)o.sub.risk={set:opt.risk,at:now,by:myId()};
+  return o}
+function applyCaseOps(c,o){c={...c,...(o.set||{})};
+  Object.entries(o.items||{}).forEach(([k,q])=>{const P=new Map((q.patch||[]).map(x=>[x.id,x])),D_=new Set(q.del||[]);
+    const L=(c[k]||[]).filter(x=>!x.id||!D_.has(x.id)).map(x=>{const p=x.id&&P.get(x.id);if(!p)return x;const{_was,...r}=p;return{...x,...r}});const has=new Set(L.map(x=>x.id));c[k]=L.concat((q.add||[]).filter(x=>!has.has(x.id)))});
+  Object.entries(o.sub||{}).forEach(([k,q])=>{const s={...(c[k]||{})};Object.entries(q.set||{}).forEach(([f,x])=>{if(k==='risk'){if((s[f+'At']||'')>(q.at||''))return;s[f+'At']=q.at;s[f+'By']=q.by}s[f]=x});c[k]=s});
+  return c}
+
+function memPut(path,data,merge,x=D()){
+  const p=path.split('/');
   if(p[0]==='nursing'){(x.nursing??={});const m=(x.nursing[p[1]]??={});m[p[2]]={...(merge?m[p[2]]:{}),...data};return}
   if(p[0]==='roster'){(x.roster??={});if(data===null)delete x.roster[p[1]];else x.roster[p[1]]=merge?{...x.roster[p[1]],...data}:data;return}
   const col=x[p[0]];if(!col)return;
   if(data===null)delete col[p[1]];else col[p[1]]=merge?{...col[p[1]],...data}:data;
 }
+function memOp(o,x=D()){const p=o.path.split('/');
+  if(o.ops){const c=x.cases[p[1]];if(o.ops.create){if(!c)x.cases[p[1]]=JSON.parse(JSON.stringify(o.ops.create))}else if(c)x.cases[p[1]]=applyCaseOps(c,o.ops);else if(o.orCreate)x.cases[p[1]]=o.orCreate;return}
+  if(p[2]==='notes'){const N=(x.notes[p[1]]??={}),cur=N[p[3]];
+    if(o.cm){if(cur&&!(cur.comments||[]).some(y=>y.id===o.data.id))N[p[3]]={...cur,comments:[...(cur.comments||[]),o.data]}}
+    else N[p[3]]={...(o.merge?cur:{}),...o.data,comments:cur?.comments||o.data.comments||[]};return}
+  memPut(o.path,o.data,o.merge,x)}
 const CFG=window.WARD_CONFIG||{};
-const UNITS=(window.WARD_CONFIG||{}).units||['Male ward','Female ward','Addiction','Child & adolescent','ER / liaison'];
+const UNITS=['Male ward','Female ward','Addiction','Child & adolescent','ER / liaison'];
 const unitList=()=>[...new Set(UNITS.concat(Object.values(D().cases).map(c=>c.unit).filter(Boolean)))];
-/* offline cache + queue */
+
+/* outbox: every change is written on the phone first, then sent, and removed only when the server confirms it (or the doctor discards it).
+   st: wait = 🕓 on this phone · fail = ❗ refused by the server · conf = ❗ someone else changed the same thing */
+const OB={L:[],c:0};
+const obSeq=()=>Date.now()*1000+(OB.c++%1000);
 const isNetErr=e=>!navigator.onLine||/fetch|network|load failed|timeout|ECONN|Failed to/i.test(String(e?.message||e||''));
-const Q=()=>LS.get('pw.queue',[]);
-const qAdd=o=>{const q=Q();q.push({...o,at:Date.now()});LS.set('pw.queue',q);syncPill()};
-function cacheSave(){if(S.demo||!S.profile)return;LS.set('pw.cache',{uid:S.meId,profile:S.profile,at:Date.now(),live:S.live})}
-function cacheLoad(){const ch=LS.get('pw.cache',null);if(ch?.live){S.live={doctors:{},cases:{},notes:{},drugs:{},roster:{},nursing:{},...ch.live};S.loaded=true;S.cacheAt=ch.at}}
-let qBusy=false;
-async function qFlush(quiet){if(qBusy||!S.sb||!navigator.onLine)return;qBusy=true;S.syncing=true;syncPill();let ok=0;
-  try{let q=Q();while(q.length){const o=q[0];try{await sendPut(o.path,o.data,o.merge,false);ok++}catch(e){if(isNetErr(e))break;toast('One change could not sync: '+(e?.message||''));}q=Q().slice(1);LS.set('pw.queue',q)}}
-  finally{qBusy=false;S.syncing=false;syncPill();if(ok&&!quiet)toast(ok+' change'+(ok>1?'s':'')+' synced')}}
+const isRetry=e=>isNetErr(e)||[0,401,408,425,429].includes(e?.status)||e?.status>=500||/JWT|PGRST30|PGRST202|PGRST00|^57|^53|^08|^40/.test(String(e?.code||'')+' '+String(e?.message||''));
+const mineQ=()=>OB.L.filter(o=>o.uid===S.meId);
+const Q=()=>mineQ().filter(o=>o.st==='wait');
+const qBad=()=>mineQ().filter(o=>o.st!=='wait');
+const obStr=o=>JSON.stringify(o);
+async function obSave(o){if(o.mem)return;await sxPut('q|'+o.id,obStr(o))}
+async function obAdd(o){try{await obSave(o);if(!OB.L.some(x=>x.id===o.id))OB.L.push(o);syncPill();return true}catch{return false}}
+async function obDel(id){OB.L=OB.L.filter(o=>o.id!==id);try{await sxDel('q|'+id)}catch{}}
+async function obReload(){const L=(await sxAll('q|')).map(([,v])=>JSON.parse(v));OB.L=L.concat(OB.L.filter(o=>o.mem)).sort((a,b)=>a.n-b.n)}
+/* ✓ on the server · 🕓 on this phone · ❗ needs attention */
+const obState=path=>{const L=mineQ().filter(o=>o.path===path||o.path.startsWith(path+'/'));return L.some(o=>o.st!=='wait')?'bad':L.length?'wait':'ok'};
+const obTick=(path,ok)=>{const s=obState(path);return s==='bad'?'<button class="btn sm obt bad" data-a="obOpen">❗ Not sent</button>':s==='wait'?'<span class="obt wait" title="Saved on this phone, not sent yet">🕓 On this phone</span>':ok?'<span class="obt ok" title="Saved on the server">✓</span>':''};
+let sxCT=0;
+function cacheSave(){if(S.demo||!S.profile)return;clearTimeout(sxCT);sxCT=setTimeout(()=>{if(!S.profile)return;const L=S.live,keep=id=>L.cases[id]&&L.cases[id].status!=='discharged',f=o=>Object.fromEntries(Object.entries(o||{}).filter(([id])=>keep(id)));
+  LS.set('pw.cache',{uid:S.meId,profile:S.profile,at:Date.now(),live:{...L,cases:f(L.cases),notes:f(L.notes),nursing:f(L.nursing)}})},300)}
+function cacheLoad(){const ch=LS.get('pw.cache',null);if(ch?.live){S.live={doctors:{},cases:{},notes:{},drugs:{},roster:{},nursing:{},...ch.live};mineQ().filter(o=>o.st!=='conf').forEach(o=>memOp(o,S.live));S.loaded=true;S.cacheAt=ch.at}}
+let qChain=Promise.resolve();
+const qLock=f=>navigator.locks?navigator.locks.request('pw-outbox',f):(qChain=qChain.then(f,f));
+function qFlush(quiet){return qLock(()=>qRun(quiet)).catch(()=>{})}
+async function qRun(quiet){
+  if(!S.sb||!S.meId||!navigator.onLine)return;
+  try{await obReload()}catch{}
+  if(!Q().length){syncPill();return}
+  try{const s=(await S.sb.auth.getSession()).data?.session;if(!s||s.user.id!==S.meId)return}catch{return}
+  S.syncing=true;syncPill();let ok=0,bad=0;const held=new Set(mineQ().filter(o=>o.st==='fail').map(o=>o.path.split('/').slice(0,2).join('/')));
+  try{for(const o of Q()){const g=o.path.split('/').slice(0,2).join('/');if(held.has(g))continue;
+    try{const r=await sendOp(o);if(r?.conflicts?.length){o.st='conf';o.conf=r.conflicts;delete o.err;bad++;await obSave(o).catch(()=>{})}else{await obDel(o.id);ok++}}
+    catch(e){if(isRetry(e))break;o.st='fail';o.err=String(e?.message||'refused').slice(0,200);held.add(g);bad++;await obSave(o).catch(()=>{})}}}
+  finally{S.syncing=false;syncPill();if(bad)holdToast('❗ '+bad+(bad>1?' changes need':' change needs')+' your attention — tap the red mark at the top');else if(ok&&!quiet)toast('✓ '+ok+' change'+(ok>1?'s':'')+' sent')}}
 function thmLbl(){const b=document.getElementById('thmBtn'),t=LS.get('pw.theme','auto');if(b){b.textContent=t==='dark'?'🌙':t==='light'?'☀️':'🌓';b.title=t==='auto'?'Theme: auto':t}}
-function syncPill(){const el=document.getElementById('sync');if(!el)return;const n=Q().length;const on=navigator.onLine&&S.status!=='offline';
-  if(S.demo||!S.sb){el.style.display='none';return}el.style.display='';
-  el.className='sync '+(S.syncing?'busy':on&&!n?'on':'off');
-  el.textContent=S.syncing?'⟳ Syncing…':on?(n?'● Online · '+n+' waiting':'● Online'):'● Offline'+(n?' · '+n+' waiting':'')}
+function syncPill(){const el=document.getElementById('sync');if(!el)return;const n=Q().length,b=qBad().length;const on=navigator.onLine&&S.status!=='offline';
+  if(S.demo||!S.sb||S.gate){el.style.display='none';return}el.style.display='';el.dataset.a='obOpen';el.setAttribute('role','button');el.tabIndex=0;
+  el.className='sync '+(b?'bad':S.syncing?'busy':on&&!n?'on':'off');
+  el.textContent=b?'❗ '+b+' not sent':S.syncing?'⟳ Sending…':n?'🕓 '+n+' on this phone':on?'✓ All saved':'● Offline'}
 const phoneEmail=ph=>'p'+waNum(ph)+'@psych-ward.app';
-async function sbErr(r){if(r?.error)throw r.error;return r}
-async function put(path,data,merge){
-  if(S.demo||!S.sb){memPut(path,data,merge);render();return true}
-  if(!navigator.onLine||Q().length){memPut(path,data,merge);qAdd({path,data,merge});cacheSave();render();toast(navigator.onLine?'Saved — syncing…':'Saved on this phone — will sync when back online');if(navigator.onLine)qFlush();return true}
-  return sendPut(path,data,merge,true)}
-async function sendPut(path,data,merge,ui){
-  const p=path.split('/'),now=new Date().toISOString();let r;
-  try{
-    if(p[0]==='cases'&&p[2]==='notes')r=merge?await S.sb.rpc('merge_note',{p_case:p[1],p_date:p[3],p_patch:data}):await S.sb.from('notes').upsert({case_id:p[1],date:p[3],data,updated_at:now});
-    else if(p[0]==='cases')r=merge?await S.sb.rpc('merge_case',{p_id:p[1],p_patch:data}):await S.sb.from('cases').upsert({id:p[1],data,updated_at:now});
-    else if(p[0]==='nursing')r=await S.sb.rpc('merge_nursing',{p_case:p[1],p_date:p[2],p_patch:data});
-    else if(p[0]==='drugs')r=await S.sb.from('drugs').upsert({id:p[1],data});
-    else if(p[0]==='roster')r=await S.sb.from('roster').upsert({date:p[1],ids:data.ids||[],note:data.note||'',updated_at:now});
-    else if(p[0]==='doctors'){const u={};['name','role','title','phone','status','is_admin'].forEach(k=>{if(k in data)u[k]=data[k]});r=await S.sb.from('profiles').update(u).eq('id',p[1])}
-    await sbErr(r);
-    if(!ui)return true;
-    memPut(path,data,merge);render();setTimeout(()=>sbLoad().catch(()=>{}),400);return true;
-  }catch(e){
-    if(!ui)throw e;
-    if(isNetErr(e)){memPut(path,data,merge);qAdd({path,data,merge});cacheSave();render();toast('Saved on this phone — will sync when back online');return true}
-    toast('Not saved — '+(e?.message||'connection problem')+'. Try again.');return false}
-}
+async function sbErr(r){if(r?.error){const e=r.error;try{if(e.status==null)e.status=r.status}catch{}throw e}return r}
+const tmo=(p,ms=20000)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
+/* opt: was = values the doctor saw (conflict check) · risk = risks assessed now · cm = add a comment */
+async function put(path,data,merge,opt={}){
+  const p=path.split('/'),o={id:nid(),n:obSeq(),uid:S.meId,path,at:Date.now(),st:'wait'};
+  if(p[0]==='cases'&&!p[2]){const base=D().cases[p[1]];if(merge&&!base){toast('Not saved — this case is no longer available');return false}o.ops=caseOps(base,data,opt)}
+  else{o.data=data;o.merge=!!merge;if(p[2]==='notes'){if(opt.cm)o.cm=true;else o.was=opt.was??null}}
+  if(S.demo||!S.sb){memOp(o);render();return true}
+  if(await obAdd(o)){
+    memOp(o);cacheSave();render();
+    if(navigator.onLine)await Promise.race([qFlush(true),new Promise(r=>setTimeout(r,6000))]);
+    const cur=OB.L.find(x=>x.id===o.id);
+    if(!cur||cur.st!=='wait')setTimeout(()=>sbLoad().catch(()=>{}),400);
+    if(cur)holdToast(cur.st==='wait'?'🕓 Saved on this phone — it will be sent when you are online':cur.st==='fail'?'❗ The server did not accept this. It is kept on this phone — tap the red mark':'❗ Someone else changed the same thing — tap the red mark to choose');
+    render();return true}
+  /* the phone could not store it: only a confirmed send counts as saved */
+  try{const r=await sendOp(o);memOp(o);if(r?.conflicts?.length){OB.L.push({...o,st:'conf',conf:r.conflicts,mem:1});syncPill();holdToast('❗ Someone else changed the same thing — tap the red mark to choose')}
+    render();setTimeout(()=>sbLoad().catch(()=>{}),400);return true}
+  catch(e){holdToast('NOT saved — this phone\'s storage is full or blocked and the server was not reached. Keep this page open and try again. · لسه ما اتحفظش');return false}}
+async function sendOp(o){
+  const p=o.path.split('/'),now=new Date().toISOString(),data=o.data;const J=async r=>(await sbErr(await tmo(r))).data;
+  if(o.ops){if(o.orCreate)await J(S.sb.rpc('apply_case',{p_id:p[1],p_ops:{create:o.orCreate}}));return J(S.sb.rpc('apply_case',{p_id:p[1],p_ops:o.ops}))}
+  if(p[2]==='notes')return o.cm?J(S.sb.rpc('add_comment',{p_case:p[1],p_key:p[3],p_comment:data})):J(S.sb.rpc('apply_note',{p_case:p[1],p_key:p[3],p_note:data,p_was:o.was??null}));
+  if(p[0]==='nursing')return J(S.sb.rpc('merge_nursing',{p_case:p[1],p_date:p[2],p_patch:data}));
+  if(p[0]==='drugs')return J(S.sb.from('drugs').upsert({id:p[1],data}));
+  if(p[0]==='roster')return J(S.sb.from('roster').upsert({date:p[1],ids:data.ids||[],note:data.note||'',updated_at:now}));
+  if(p[0]==='doctors'){const u={};['name','role','title','phone','status','is_admin'].forEach(k=>{if(k in data)u[k]=data[k]});return J(S.sb.from('profiles').update(u).eq('id',p[1]))}}
+
+/* list of unsent changes, opened from the pill at the top */
+const FN={name:'Name',fileNo:'File no.',bed:'Bed',unit:'Unit',age:'Age',sex:'Sex',admitted:'Admission date',legal:'Admission type',dx:'Diagnosis',comorb:'Comorbidities',allergies:'Allergies',hx:'Current symptoms',residentId:'Resident',staffId:'Supervisor',status:'Status',summary:'Summary',meds:'Medication',tasks:'Order',consults:'Consult',scores:'Score',risk:'Risk',hist:'Admission history',medLog:'',lastNote:'',updatedAt:'',summaryAt:'',summaryBy:'',statusAt:'',histAt:'',histBy:''};
+const fName=(s,f)=>s==='hist'?(HX.flatMap(x=>x.f).find(x=>x[0]===f)?.[1]||f):FN[f]??f;
+const fVal=(f,x)=>x==null||x===''?'(empty)':/^(residentId|staffId)$/.test(f)?dname(x)||'—':f==='status'?STATUS[x]||x:typeof x==='object'?JSON.stringify(x):String(x);
+const itTxt=(k,x)=>k==='meds'?`${x.n||''} ${doseTxt({...x,dose:x.dose||''})} ${x.f||''} ${x.active===false?'(stopped)':''}`:k==='consults'?[specEn(x.spec),x.status,x.reason,x.opinion,x.recs,x.rx].filter(Boolean).join(' · '):x.t||x.s||'';
+const noteTxt=n=>[n.summary,n.subjective,n.plan&&'Plan: '+n.plan].filter(Boolean).join('\n');
+function obLabel(o){const p=o.path.split('/'),c=S.live.cases[p[1]]||o.ops?.create;const who=p[0]==='cases'||p[0]==='nursing'?(c?(c.bed?'Bed '+c.bed+' · ':'')+(c.name||''):'Case'):'';
+  let w=p[0]==='nursing'?'Nursing record':p[0]==='doctors'?'Team member':p[0]==='drugs'?'Drug list':p[0]==='roster'?'On-call rota '+p[1]:'';
+  if(p[2]==='notes')w=(o.cm?'Comment on note ':'Progress note ')+fD(p[3].slice(0,10));
+  if(o.ops)w=o.ops.create?'New case':[...new Set([...Object.keys(o.ops.set||{}),...Object.keys(o.ops.items||{}),...Object.keys(o.ops.sub||{})].map(k=>FN[k]??k).filter(Boolean))].join(', ')||'Case';
+  return[who,w]}
+function obConf(o){return o.conf.map((x,i)=>{const T_=x.f==='note'?['Progress note',noteTxt(x.theirs),noteTxt(x.mine)]:x.i?[FN[x.i],itTxt(x.i,x.theirs),itTxt(x.i,{...x.theirs,...x.mine})]:[fName(x.s,x.f),fVal(x.f,x.theirs),fVal(x.f,x.mine)];
+  return `<div class="sec">${esc(T_[0])}</div><div class="obc"><div><div class="muted">On the server now · الموجود</div><div class="obv">${esc(T_[1])}</div><button class="btn sm" data-a="obKeep" data-k="${esc(o.id)}" data-i="${i}">Keep this</button></div><div><div class="muted">Yours · بتاعك</div><div class="obv">${esc(T_[2])}</div><button class="btn sm pr" data-a="obMine" data-k="${esc(o.id)}" data-i="${i}">Use mine</button></div></div>`}).join('')}
+function obOpen(){const L=mineQ();modal(`<h2>Changes on this phone · تغييرات لسه ما اتبعتتش</h2>${L.length?'':'<p class="ok">✓ Everything is saved on the server.</p>'}${SX.ok?'':'<p class="warn">This phone is not letting the app store data, so changes are saved only while you are online.</p>'}
+${L.map(o=>{const[a,b]=obLabel(o);return `<div class="obi ${o.st}"><div class="row"><b>${esc(a||b)}</b><span class="sp"></span><span>${o.st==='wait'?'🕓 Waiting to be sent':o.st==='fail'?'❗ Not accepted':'❗ Changed by someone else too'}</span></div>${a?`<div>${esc(b)}</div>`:''}<div class="muted">${esc(fT(new Date(o.at).toISOString()))}${o.err?' · '+esc(o.err):''}</div>
+${o.st==='conf'?obConf(o):o.st==='fail'?`<div class="row" style="margin-top:8px"><button class="btn sm pr" data-a="obRetry" data-k="${esc(o.id)}">Retry</button><button class="btn sm" data-a="obDrop" data-k="${esc(o.id)}">Discard</button></div>`:''}</div>`}).join('')}
+<div class="row" style="margin-top:12px">${Q().length?'<button class="btn" data-a="obSend">Send now</button>':''}<button class="btn" data-a="close">Close</button></div>`)}
+async function obAgain(){await qFlush(true);S.reload=true;mineQ().length?obOpen():closeModal();sbLoad().catch(()=>{})}
+async function obPick(b,mine){const o=OB.L.find(x=>x.id===b.dataset.k),x=o?.conf?.[+b.dataset.i];if(!x)return;const now=new Date().toISOString();
+  if(mine){const n={id:nid(),n:obSeq(),uid:o.uid,path:o.path,at:Date.now(),st:'wait'};
+    if(x.f==='note'){n.data={...x.mine,updatedAt:now};n.was=x.theirs?.updatedAt??null}
+    else if(x.i)n.ops={set:{},items:{[x.i]:{patch:[x.mine]},...(x.log?.length?{medLog:{add:x.log}}:{})}};
+    else if(x.s)n.ops={sub:{[x.s]:{set:{[x.f]:x.mine}}}};
+    else n.ops={set:{[x.f]:x.mine,...(x.f==='summary'?{summaryAt:now,summaryBy:myId()}:{})}};
+    if(!await obAdd(n)){toast('Could not store this on the phone — free some space and try again');return}}
+  o.conf.splice(+b.dataset.i,1);if(o.conf.length)await obSave(o).catch(()=>{});else await obDel(o.id);obAgain()}
+const OA={obOpen,obSend:obAgain,obMine:b=>obPick(b,true),obKeep:b=>obPick(b,false),
+  obRetry:async b=>{const o=OB.L.find(x=>x.id===b.dataset.k);if(!o)return;o.st='wait';delete o.err;await obSave(o).catch(()=>{});obAgain()},
+  obDrop:async b=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete this change';return}await obDel(b.dataset.k);obAgain()},
+  verNote:b=>verOpen('notes',S.cid+'|'+b.dataset.d,'Earlier versions of this note'),verCase:()=>verOpen('cases',S.cid,'Changes to this case')};
+/* version history kept by the database */
+async function verOpen(tbl,key,title){if(S.demo||!S.sb)return toast('Version history works on the real ward');if(!navigator.onLine)return toast('Version history needs internet');
+  const r=await S.sb.from('history').select('at,by,op,old').eq('tbl',tbl).eq('row_key',key).order('id',{ascending:false}).limit(60);if(r.error)return toast('Could not load: '+r.error.message);
+  const show=o=>tbl==='notes'?[['Summary',o.summary],['Subjective',o.subjective],['Overnight',o.overnight],...Object.entries(o.mse||{}).map(([k,v])=>[k,v]),['Risk',['suicide','violence','abscond'].filter(k=>o.risk?.[k]).map(k=>k+': '+o.risk[k]).join(' · ')],['Impression',o.impression],['Plan',o.plan]]:Object.entries(o).filter(([k])=>FN[k]!=='').map(([k,v])=>[FN[k]||k,IT.includes(k)?(v||[]).map(x=>itTxt(k,x)).join('\n'):k==='risk'?['suicide','violence','abscond'].filter(q=>v?.[q]).map(q=>q+': '+v[q]).join(' · '):k==='hist'?Object.entries(v||{}).filter(([,x])=>x).map(([f,x])=>fName('hist',f)+': '+x).join('\n'):fVal(k,v)]);
+  const rows=r.data.map(x=>[x,show(x.old).filter(y=>y[1])]).filter(x=>x[1].length);
+  modal(`<h2>${esc(title)}</h2>${rows.length?rows.map(([x,L])=>`<div class="obi"><div class="muted">Before ${x.op==='DELETE'?'deletion':'the change'} by <b>${esc(dname(x.by)||'—')}</b> · ${esc(fT(x.at))}</div><div class="note"><dl>${L.map(([k,v])=>`<dt>${esc(k)}</dt><dd style="white-space:pre-wrap">${esc(v)}</dd>`).join('')}</dl></div></div>`).join(''):'<p class="muted">No earlier versions. History starts from 23 Dec 2026.</p>'}<div class="row" style="margin-top:12px"><button class="btn" data-a="close">Close</button></div>`)}
+
 async function del(path){
   if(S.demo||!S.sb){memPut(path,null);render();return true}
   const p=path.split('/');let r;
@@ -2061,31 +2220,82 @@ async function del(path){
     await sbErr(r);memPut(path,null);render();return true;
   }catch(e){toast('Not deleted: '+(e?.message||''));return false}
 }
-async function loadNotes(cid){
+const nurseLogin=()=>!S.demo&&S.profile?.role==='nurse'&&!S.profile?.is_admin;
+async function loadNotes(cid){if(nurseLogin())return;
   const r=await S.sb.from('notes').select('date,data').eq('case_id',cid);
-  if(!r.error){S.live.notes[cid]=Object.fromEntries(r.data.map(x=>[x.date,x.data]));Q().filter(o=>o.path.startsWith('cases/'+cid+'/notes/')).forEach(o=>memPut(o.path,o.data,o.merge));cacheSave();if(S.cid===cid&&!S.demo)render()}
+  if(!r.error){S.live.notes[cid]=Object.fromEntries(r.data.map(x=>[x.date,x.data]));mineQ().filter(o=>o.st!=='conf'&&o.path.startsWith('cases/'+cid+'/notes/')).forEach(o=>memOp(o,S.live));cacheSave();if(S.cid===cid&&!S.demo&&!$('#modal').innerHTML)render()}
 }
-function watchNotes(cid){if(S.sb&&!S.demo&&S.profile)loadNotes(cid)}
+function watchNotes(cid){if(S.sb&&!S.demo&&S.profile)loadNotes(cid).catch(()=>{})}
+/* while a form is open the data under it stays still; it refreshes when the form closes */
+const formOpen=()=>S.loaded&&!!$('#modal').innerHTML;
 async function sbLoad(){
   if(!S.sb||!S.profile)return;
   if(!navigator.onLine){S.status='offline';render();return}
   if(Q().length)await qFlush(true);
-  const [p,c,d]=await Promise.all([S.sb.from('profiles').select('*'),S.sb.from('cases').select('id,data'),S.sb.from('drugs').select('id,data')]);
-  if(p.error||c.error){S.status=isNetErr(p.error||c.error)?'offline':'offline';render();return}
+  if(formOpen()){S.reload=true;return}
+  const [p,c,d]=await Promise.all([S.sb.from('profiles').select('*'),nurseLogin()?S.sb.rpc('nurse_cases'):S.sb.from('cases').select('id,data'),S.sb.from('drugs').select('id,data')]);
+  if(p.error||c.error){S.status='offline';if(!formOpen())render();return}
+  let ro=null,nu=null;
+  try{ro=await S.sb.from('roster').select('date,ids,note').gte('date',addD(T(),-1)).lte('date',addD(T(),30))}catch{}
+  try{nu=await S.sb.from('nursing').select('case_id,date,data').gte('date',addD(T(),-8))}catch{}
+  if(formOpen()){S.reload=true;return}
   const doctors={},pending={};
   p.data.forEach(x=>{const o={id:x.id,name:x.name,role:x.role,title:x.title||'',phone:x.phone,status:x.status,is_admin:x.is_admin,active:x.status==='active',at:x.created_at};if(x.status==='pending')pending[x.id]=o;else if(x.status!=='rejected')doctors[x.id]=o});
   S.live.doctors=doctors;S.pending=pending;
   S.live.cases=Object.fromEntries(c.data.map(r=>[r.id,r.data]));
   S.live.drugs=Object.fromEntries((d.data||[]).map(r=>[r.id,r.data]));
-  try{const ro=await S.sb.from('roster').select('date,ids,note').gte('date',addD(T(),-1)).lte('date',addD(T(),30));if(!ro.error)S.live.roster=Object.fromEntries(ro.data.map(x=>[x.date,{ids:x.ids||[],note:x.note||''}]))}catch{}
-  try{const nu=await S.sb.from('nursing').select('case_id,date,data').gte('date',addD(T(),-8));if(!nu.error){const N={};nu.data.forEach(x=>{(N[x.case_id]??={})[x.date]=x.data});S.live.nursing=N}}catch{}
+  if(ro&&!ro.error)S.live.roster=Object.fromEntries(ro.data.map(x=>[x.date,{ids:x.ids||[],note:x.note||''}]));
+  if(nu&&!nu.error){const N={};nu.data.forEach(x=>{(N[x.case_id]??={})[x.date]=x.data});S.live.nursing=N}
   const mine=doctors[S.profile.id];if(mine){S.canEdit=!!mine.is_admin;if(!mine.active){S.gate='blocked';S.shell=''}}
-  S.loaded=true;S.status='ok';
-  Q().forEach(o=>memPut(o.path,o.data,o.merge));cacheSave();
-  if(S.cid)loadNotes(S.cid);
-  render();
+  S.loaded=true;S.status='ok';S.reload=false;
+  mineQ().filter(o=>o.st!=='conf').forEach(o=>memOp(o,S.live));cacheSave();
+  if(S.cid)loadNotes(S.cid).catch(()=>{});
+  bkCheck();render();
 }
-const notesOf=cid=>Object.entries(D().notes[cid]||{}).map(([date,n])=>({...n,date})).sort((a,b)=>b.date.localeCompare(a.date));
+/* notes: one per doctor per day. key = date~doctor (older notes keep the plain date as key) */
+const notesOf=cid=>Object.entries(D().notes[cid]||{}).map(([key,n])=>({...n,key,date:key.slice(0,10)})).sort((a,b)=>b.date.localeCompare(a.date)||String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
+const dayNotes=(cid,d)=>notesOf(cid).filter(n=>n.date===d);
+const myKey=(cid,d)=>{const o=(D().notes[cid]||{})[d];return o&&o.by===myId()?d:d+'~'+myId()};
+const myNote=(cid,d)=>(D().notes[cid]||{})[myKey(cid,d)];
+const mineNote=n=>!n.by||n.by===myId();
+/* the day as one: used where the app needs "today's plan" */
+const dayNote=(cid,d)=>{const L=dayNotes(cid,d);if(L.length<2)return L[0];return{...L[0],plan:L.filter(n=>n.plan).reverse().map(n=>(dname(n.by)?dname(n.by)+': ':'')+n.plan).join('\n')}};
+
+/* risk: nothing is "None" until a doctor taps it */
+const RK=[['suicide','Suicide'],['violence','Violence'],['abscond','Absconding']];
+const RKO=[['','Not assessed · لسه ما اتقيّمش']].concat(RISK.map(x=>[x,x]));
+const rkOk=(r,k)=>!!r?.[k]&&(r[k]!=='None'||!!r[k+'At']);
+const rkVal=(r,k)=>rkOk(r,k)?r[k]:'';
+const rkMiss=r=>RK.filter(([k])=>!rkOk(r,k)).map(x=>x[1]);
+const rkRead=p=>{const o={};[['suicide','rs'],['violence','rv'],['abscond','ra']].forEach(([k,i])=>{const x=v(p+'-'+i);if(x)o[k]=x});return o};
+const rkHint=r=>{const L=RK.filter(([k])=>r?.[k]).map(([k,l])=>`${l}: ${r[k]}${r[k+'At']?' ('+fD(r[k+'At'].slice(0,10))+(dname(r[k+'By'])?', '+dname(r[k+'By']):'')+')':r[k]==='None'?' (never confirmed)':''}`);return L.length?'Last recorded · آخر تقييم: '+L.join(' · '):'No risk recorded yet for this patient.'};
+/* never copy suicide / homicide wording from another day */
+const RX_SI=/suicid|homicid|death wish|wish(es)? to die|self[\s-]?harm|\b(SI|HI)\b|انتحار|إيذاء|ايذاء|يموت/i;
+const noSI=s=>String(s||'').split(/(?<=[,;\n]|\.\s)/).filter(x=>!RX_SI.test(x)).join('').replace(/ {2,}/g,' ').replace(/[\s,;]+$/,'').trim();
+
+/* ---------- off-site backup (admin) ---------- */
+const bkB=b=>{let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+const bkU=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const bkKey=async(pw,salt)=>crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+const BKT=['profiles','cases','notes','nursing','roster','drugs'];
+async function bkCheck(){if(S.demo||!isAdmin()||Date.now()-(S.bkAt||0)<36e5)return;S.bkAt=Date.now();try{const r=await S.sb.rpc('backup_status');if(!r.error){S.bk=r.data;if(S.view==='team'&&!formOpen())render()}}catch{}}
+const bkLate=()=>{const w=[];if(S.bk&&(!S.bk.at||Date.now()-new Date(S.bk.at)>30*36e5))w.push('The automatic daily copy did not run. Tell whoever looks after the app.');const l=LS.get('pw.bk',0);if(Date.now()-l>7*864e5)w.push(l?'Your last encrypted copy is more than a week old.':'You have not downloaded an encrypted copy yet.');return w};
+function bkPanel(){if(S.demo||!isAdmin())return '';const w=bkLate(),l=LS.get('pw.bk',0);
+  return `<div class="panel" ${w.length?'style="border:2px solid #d97706"':''}><h2>Backup · النسخة الاحتياطية</h2><p style="margin-top:0">Automatic daily copy inside the database: <b>${S.bk?.at?esc(fT(S.bk.at)):'checking…'}</b>${S.bk?.n?` · ${S.bk.n} kept`:''}<br>Your encrypted copy outside it: <b>${l?esc(fT(new Date(l).toISOString())):'none yet'}</b></p>${w.map(x=>`<p class="warn">⚠ ${esc(x)}</p>`).join('')}
+<p class="muted">The daily copy protects from mistakes. If the whole database account were lost, only the file you download can bring the ward back. Download one every week and keep it somewhere other than this phone.</p><div class="row"><button class="btn pr" data-a="bkNew">Download encrypted copy</button><button class="btn" data-a="bkTest">Test a backup file</button></div></div>`}
+Object.assign(OA,{
+  bkNew:()=>modal(`<h2>Encrypted backup</h2><p>Choose a password for this file. Without it nobody can open the file, <b>including you</b>. Keep it in your password manager.</p><div class="fg"><div class="w"><label for="bk1">Backup password (12+ characters)</label><input id="bk1" type="password" autocomplete="new-password"></div><div class="w"><label for="bk2">Repeat</label><input id="bk2" type="password" autocomplete="new-password"></div></div><div class="row"><button class="btn pr" data-a="bkMake">Create file</button><button class="btn" data-a="close">Cancel</button></div>`),
+  bkMake:async b=>{const a=$('#bk1').value;if(a.length<12)return toast('At least 12 characters');if(a!==$('#bk2').value)return toast('Passwords do not match');b.disabled=true;
+    try{const d={};for(const t of BKT){d[t]=[];for(let i=0;;i+=1000){const r=await sbErr(await S.sb.from(t).select('*').range(i,i+999));d[t].push(...r.data);if(r.data.length<1000)break}}
+      const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await bkKey(a,salt),new TextEncoder().encode(JSON.stringify({at:new Date().toISOString(),d})));
+      const f=new File([JSON.stringify({app:'ward-backup',v:1,at:new Date().toISOString(),salt:bkB(salt),iv:bkB(iv),ct:bkB(ct)})],'ward-backup-'+T()+'.json',{type:'application/json'});
+      if(/iPhone|iPad|Android/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),6e4)}
+      LS.set('pw.bk',Date.now());closeModal();toast(`Backup ready: ${d.cases.length} cases, ${d.notes.length} notes. Now test the file once.`);render()}
+    catch(e){b.disabled=false;toast(e?.name==='AbortError'?'Not saved — sharing was cancelled':'Backup failed: '+(e?.message||''))}},
+  bkTest:()=>modal(`<h2>Test a backup file</h2><p class="muted">Opens the file on this phone only and counts what is inside. Nothing is changed.</p><div class="fg"><div class="w"><label for="bkf">File</label><input id="bkf" type="file" accept=".json,application/json"></div><div class="w"><label for="bk1">Backup password</label><input id="bk1" type="password" autocomplete="off"></div></div><p id="bkr" role="status"></p><div class="row"><button class="btn pr" data-a="bkRead">Test</button><button class="btn" data-a="close">Close</button></div>`),
+  bkRead:async()=>{const f=$('#bkf').files[0],R=$('#bkr');if(!f)return toast('Choose the file');R.textContent='Opening…';
+    try{const j=JSON.parse(await f.text());if(j.app!=='ward-backup')throw 0;const x=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bkU(j.iv)},await bkKey($('#bk1').value,bkU(j.salt)),bkU(j.ct))));
+      R.innerHTML=`<span class="ok">✓ The file opens and is complete.</span> Taken ${esc(fT(x.at))}: ${BKT.map(t=>x.d[t].length+' '+t).join(', ')}.`}catch{R.innerHTML='<span class="warn">Could not open it: wrong password or damaged file.</span>'}}});
 
 /* ---------- WhatsApp ---------- */
 const waNum=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.length===11&&d.startsWith('01'))d='2'+d;else if(d.length===10&&d.startsWith('1'))d='20'+d;return d};
@@ -2097,7 +2307,7 @@ function caseText(c,n){
   const day=c.admitted?dd(c.admitted,T())+1:'';
   let t=`*${ptName(c)}* — Bed ${c.bed||'–'}${c.fileNo?' · File '+c.fileNo:''}\n${c.age||''}${c.sex?c.sex[0]:''} · ${c.dx||''}${day?' · Day '+day:''}\nStatus: *${STATUS[c.status]||''}*\n${c.summary||''}`;
   const r=c.risk||{};const rk=[['Suicide',r.suicide],['Violence',r.violence],['Absconding',r.abscond]].filter(x=>x[1]&&x[1]!=='None');
-  if(rk.length)t+=`\nRisk: ${rk.map(x=>x[0]+' '+x[1]).join(', ')}`;
+  if(rk.length)t+=`\nRisk: ${rk.map(x=>x[0]+' '+x[1]).join(', ')}`;if(c.status!=='discharged'&&!rkOk(r,'suicide'))t+='\n⚠ Suicide risk: not assessed';
   const meds=(c.meds||[]).filter(m=>m.active);
   if(meds.length)t+=`\nMeds: ${meds.map(medTxt).join(' · ')}`;
   const kp=(c.consults||[]).filter(k=>k.status==='pending');if(kp.length)t+=`\nConsults pending: ${kp.map(k=>specEn(k.spec)).join(', ')}`;
@@ -2106,7 +2316,7 @@ function caseText(c,n){
 }
 function roundText(){
   const cs=Object.entries(D().cases).filter(([,c])=>c.status!=='discharged').sort((a,b)=>String(a[1].bed).localeCompare(String(b[1].bed),undefined,{numeric:true}));
-  return `*Psychiatry ward round — ${fDW(T())}*\n${cs.length} active cases\n\n`+cs.map(([id,c])=>caseText(c,(D().notes[id]||{})[T()])).join('\n\n');
+  return `*Psychiatry ward round — ${fDW(T())}*\n${cs.length} active cases\n\n`+cs.map(([id,c])=>caseText(c,dayNote(id,T()))).join('\n\n');
 }
 
 /* ---------- on-call rota ---------- */
@@ -2132,10 +2342,10 @@ async function rotaSave(){const d=v('ro-d');if(!d)return toast('Choose a day');c
 
 /* ---------- views ---------- */
 function stChip(s){return `<span class="st ${esc(s)}">${esc(STATUS[s]||s||'—')}</span>`}
-function riskTags(r){r=r||{};return [['Suicide',r.suicide],['Violence',r.violence],['Absconding',r.abscond]].filter(x=>x[1]==='High'||x[1]==='Moderate').map(x=>`<span class="tag">${x[0]} ${esc(x[1])}</span>`).join('')}
+function riskTags(r){r=r||{};return [['Suicide',r.suicide],['Violence',r.violence],['Absconding',r.abscond]].filter(x=>x[1]==='High'||x[1]==='Moderate').map(x=>`<span class="tag">${x[0]} ${esc(x[1])}</span>`).join('')+(m=>m.length?`<span class="tag trk">⚠ ${m.length===3?'Risk not assessed':'Not assessed: '+m.join(', ')}</span>`:'')(rkMiss(r))}
 function banner(){
   if(S.demo)return `<div class="banner"><b>Sample ward</b><span>${S.status==='notcfg'?'Not connected to the database yet — demo data only, nothing is saved.':'Demo data only — nothing here is saved or shared.'}</span><span class="sp"></span>${S.sb?'<button class="btn sm" data-a="demoOff">Back to real ward</button>':''}</div>`;
-  if(S.status==='offline')return `<div class="banner"><span>${navigator.onLine?"Can't reach the shared ward data":'You are offline'}${S.loaded?` — showing the copy saved on this phone${S.cacheAt?' ('+esc(fT(new Date(S.cacheAt).toISOString()))+')':''}. New notes and changes are kept and sync automatically.`:' yet.'}</span><span class="sp"></span>${S.loaded?'':'<button class="btn sm" data-a="demoOn">Preview with sample data</button>'}</div>`;
+  if(S.status==='offline')return `<div class="banner"><span>${navigator.onLine?"Can't reach the shared ward data":'You are offline'}${S.loaded?` — showing the copy saved on this phone${S.cacheAt?' ('+esc(fT(new Date(S.cacheAt).toISOString()))+')':''}. New notes and changes are kept on this phone (🕓) and sent automatically.`:' yet.'}</span><span class="sp"></span>${S.loaded?'':'<button class="btn sm" data-a="demoOn">Preview with sample data</button>'}</div>`;
   if(S.status==='notcfg')return '';
   return '';
 }
@@ -2162,8 +2372,8 @@ function wardFill(){
   $('#stats').innerHTML=tile(act.length,'Active cases','all')+tile(noted+'/'+act.length,'Notes written today','todo',noted<act.length)+tile(wo,'Worsening','worse',wo)+tile(hr,'High risk','risk',hr)+tile(kp,'Pending consults','kons',kp);
   $('#oncall').innerHTML=oncallCard(T(),true);$('#kpend').innerHTML=pendingCard();
   const mid=myId(),q=S.q.toLowerCase();
-  const FF={all:act,mine:act.filter(c=>c.residentId===mid||c.staffId===mid),todo:act.filter(c=>c.lastNote?.date!==T()),worse:act.filter(c=>c.status==='worse'),risk:act.filter(c=>Object.values(c.risk||{}).includes('High')),kons:act.filter(c=>(c.consults||[]).some(k=>k.status==='pending')),nur:act.filter(c=>nurAlerts(c.id,c).length),dc:all.filter(c=>c.status==='discharged'),new:act.filter(c=>c.admitted===T())};
-  const F=[['all','All active'],['new','🆕 New'],['mine','My cases'],['todo','Pending round'],['worse','Worsening'],['risk','High risk'],['kons','Consult pending'],['nur','Nursing alerts'],['dc','Discharged']];
+  const FF={all:act,mine:act.filter(c=>c.residentId===mid||c.staffId===mid),todo:act.filter(c=>c.lastNote?.date!==T()),worse:act.filter(c=>c.status==='worse'),norisk:act.filter(c=>rkMiss(c.risk).length),risk:act.filter(c=>Object.values(c.risk||{}).includes('High')),kons:act.filter(c=>(c.consults||[]).some(k=>k.status==='pending')),nur:act.filter(c=>nurAlerts(c.id,c).length),dc:all.filter(c=>c.status==='discharged'),new:act.filter(c=>c.admitted===T())};
+  const F=[['all','All active'],['new','🆕 New'],['mine','My cases'],['todo','Pending round'],['worse','Worsening'],['risk','High risk'],['norisk','⚠ Risk not assessed'],['kons','Consult pending'],['nur','Nursing alerts'],['dc','Discharged']];
   $('#flt').innerHTML=F.map(([k,l])=>`<button class="chip ${S.filter===k?'on':''}" data-a="flt" data-k="${k}">${l} · ${FF[k].length}</button>`).join('');
   const nb=$('#newb');if(nb){nb.innerHTML=`🆕 New${FF.new.length?` <span class="bdg">${FF.new.length}</span>`:''}`;nb.classList.toggle('lit',!!FF.new.length)}
   let L=FF[S.filter]||act;
@@ -2179,14 +2389,14 @@ function wardFill(){
     return `<div class="card ${crit?'crit':pend?'pend':''}" data-a="go" data-h="case-${esc(c.id)}" role="link" tabindex="0">
 <div class="ctop"><span class="bed">${c.unit?esc(c.unit)+' · ':''}Bed ${esc(c.bed||'–')}</span>${c.fileNo?`<span class="meta">#${esc(c.fileNo)}</span>`:''}${c.admitted===T()&&c.status!=='discharged'?'<span class="tag tnew">🆕 New</span>':''}${pend?'<span class="tag tpend">Pending round</span>':''}<span class="sp"></span>${stChip(c.status)}</div>
 <div class="meta">${esc(c.age||'')}${c.sex?esc(c.sex[0]):''}${day?' · Day '+day:''}${c.legal?' · '+esc(c.legal):''}</div>
-<h3>${esc(c.name)}</h3>
+<h3>${esc(c.name)} ${obTick('cases/'+c.id)}</h3>
 <div class="cdx">${esc(c.dx||'No diagnosis yet')}</div>
-<div class="cchips">${riskTags(c.risk)}${sc?`<span class="tag tsc">${esc((SCALES.find(x=>x.id===sc.s)?.t||sc.s).split(' ')[0])} ${esc(sc.total)}</span>`:''}${pendT(c).length&&c.status!=='discharged'?`<span class="tag tord">⏳ ${pendT(c).length} order${pendT(c).length>1?'s':''}${pendT(c).some(t=>t.w==='now')?' · urgent':''}</span>`:''}${kp.length&&c.status!=='discharged'?`<span class="tag tord">🩺 ${esc(kp.map(k=>specEn(k.spec)).join(', '))}</span>`:''}${al.length?`<span class="tag">🩺 ${esc(al.join(' · '))}</span>`:''}${c.hxNeed&&hxDone(c)<HX.length?`<span class="tag tord">📝 History ${hxDone(c)}/${HX.length}</span>`:''}</div>
+<div class="cchips">${c.status==='discharged'?'':riskTags(c.risk)}${sc?`<span class="tag tsc">${esc((SCALES.find(x=>x.id===sc.s)?.t||sc.s).split(' ')[0])} ${esc(sc.total)}</span>`:''}${pendT(c).length&&c.status!=='discharged'?`<span class="tag tord">⏳ ${pendT(c).length} order${pendT(c).length>1?'s':''}${pendT(c).some(t=>t.w==='now')?' · urgent':''}</span>`:''}${kp.length&&c.status!=='discharged'?`<span class="tag tord">🩺 ${esc(kp.map(k=>specEn(k.spec)).join(', '))}</span>`:''}${al.length?`<span class="tag">🩺 ${esc(al.join(' · '))}</span>`:''}${c.hxNeed&&hxDone(c)<HX.length?`<span class="tag tord">📝 History ${hxDone(c)}/${HX.length}</span>`:''}</div>
 <div class="sum">${esc(c.summary||'No summary yet')}</div>
 ${meds.length?`<div class="meta">💊 ${esc(meds.map(m=>m.n+' '+doseTxt(m)+' '+m.f).join(' · '))}</div>`:''}
 ${c.status==='discharged'?`<div class="ok">Discharged ${esc(fD(c.dischargedOn))}</div>`:ln?.date===T()?`<div class="meta">✓ Today's note by ${esc(dname(ln.by)||'—')}</div>`:''}
 <div class="meta">${esc(dname(c.residentId)||'No resident')}${c.staffId?' · Sup. '+esc(dname(c.staffId)):''}</div>
-<div class="cact"><button class="btn dk" data-a="go" data-h="case-${esc(c.id)}">Chart</button>${c.status!=='discharged'?`<button class="btn pr" data-a="cRound" data-k="${esc(c.id)}">+ Round</button>`:''}<button class="btn ai2" data-a="cPresent" data-k="${esc(c.id)}">🎓 Present</button><a class="btn wa" href="${esc(waUrl('',caseText(c,(D().notes[c.id]||{})[T()])))}" target="_blank" rel="noopener">WA</a></div></div>`}).join('')+'</div>';
+<div class="cact"><button class="btn dk" data-a="go" data-h="case-${esc(c.id)}">Chart</button>${c.status!=='discharged'?`<button class="btn pr" data-a="cRound" data-k="${esc(c.id)}">+ Round</button>`:''}<button class="btn ai2" data-a="cPresent" data-k="${esc(c.id)}">🎓 Present</button><a class="btn wa" href="${esc(waUrl('',caseText(c,dayNote(c.id,T()))))}" target="_blank" rel="noopener">WA</a></div></div>`}).join('')+'</div>';
 }
 
 function caseShell(){return `<div id="bn"></div><div id="cv"></div>`}
@@ -2195,9 +2405,9 @@ function caseFill(){
   const id=S.cid,c=D().cases[id];
   if(!c){$('#cv').innerHTML=`<p><a href="#ward">← Ward</a></p><p class="muted">${S.loaded||S.demo?'Case not found.':'Loading…'}</p>`;return}
   const day=c.admitted?dd(c.admitted,T())+1:'';
-  const ns=notesOf(id);const tn=(D().notes[id]||{})[T()];
-  let sel=S.sel[id];if(!sel||(!ns.some(n=>n.date===sel)&&sel!==T()))sel=ns[0]?.date||T();
-  const n=ns.find(x=>x.date===sel);
+  const ns=notesOf(id);const tn=dayNote(id,T()),mt=myNote(id,T());
+  let sk=S.sel[id];if(!sk||(!ns.some(n=>n.key===sk||n.date===sk)&&sk!==T()&&sk.length!==10))sk=ns[0]?.key||T();
+  const n=ns.find(x=>x.key===sk)||ns.find(x=>x.date===sk),sel=sk.slice(0,10),multi=d=>ns.filter(x=>x.date===d).length>1;
   const sup=D().doctors[c.staffId],res=D().doctors[c.residentId];
   const txt=caseText(c,tn);
   const meds=c.meds||[];const act=meds.filter(m=>m.active),old=meds.filter(m=>!m.active);
@@ -2211,11 +2421,11 @@ function caseFill(){
 <div class="big">${esc(c.summary||'No current summary yet. Write today\'s note to set one.')}</div>
 <div>${riskTags(c.risk)}</div>
 <div class="meta" style="margin-top:6px">${c.summaryAt?'Updated '+esc(fT(c.summaryAt))+(c.summaryBy?' by '+esc(dname(c.summaryBy)):''):''}</div>
-<div class="row" style="margin-top:12px"><button class="btn pr" data-a="note" data-d="${T()}">${tn?'✎ Edit today\'s round note':'+ Log today\'s round'}</button>
+<div class="row" style="margin-top:12px"><button class="btn pr" data-a="note" data-d="${T()}">${mt?'✎ Edit my note for today':'+ Log today\'s round'}</button>
 ${sup?.phone?`<a class="btn wa" href="${esc(waUrl(sup.phone,txt))}" target="_blank" rel="noopener">WhatsApp ${esc(sup.name)}</a>`:''}
 ${res?.phone&&res.id!==(myId())?`<a class="btn wa" href="${esc(waUrl(res.phone,txt))}" target="_blank" rel="noopener">WhatsApp ${esc(res.name)}</a>`:''}
 <a class="btn wa" href="${esc(waUrl('',txt))}" target="_blank" rel="noopener">Share to a group</a>
-<button class="btn ai" data-a="present">🎓 Present</button>${!tn&&ns.some(x=>x.date<T())&&c.status!=='discharged'?'<button class="btn" data-a="stableNote">⚡ No change since last note</button>':''}<button class="btn" data-a="copy" data-t="case">Copy</button><button class="btn" data-a="editCase">Edit case</button>${hxDone(c)<HX.length?`<button class="btn" data-a="hxOpen" data-s="${Math.max(0,HX.findIndex(s=>!s.f.some(([k])=>(c.hist||{})[k])))}">📝 Admission history ${hxDone(c)}/${HX.length}</button>`:''}</div></div>
+<button class="btn ai" data-a="present">🎓 Present</button>${!mt&&ns.some(x=>x.date<T())&&c.status!=='discharged'?'<button class="btn" data-a="stableNote">⚡ No change since last note</button>':''}<button class="btn" data-a="copy" data-t="case">Copy</button><button class="btn" data-a="editCase">Edit case</button>${hxDone(c)<HX.length?`<button class="btn" data-a="hxOpen" data-s="${Math.max(0,HX.findIndex(s=>!s.f.some(([k])=>(c.hist||{})[k])))}">📝 Admission history ${hxDone(c)}/${HX.length}</button>`:''}</div></div>
 `;
   const kpn=(c.consults||[]).filter(k=>k.status==='pending').length;
   const TABS=[['notes','Notes · '+ns.length],['tasks','Orders'+(pendT(c).length?' · '+pendT(c).length+' ⏳':'')],['meds','Meds · '+act.length],['kons','Consults'+(kpn?' · '+kpn+' ⏳':'')],['scores','Scores'+((c.scores||[]).length?' · '+(c.scores||[]).length:'')],['nur','Nursing'+(nurAlerts(id,c).length?' · 🔴'+nurAlerts(id,c).length:'')],['hx','History'+(hxDone(c)?' · '+hxDone(c)+'/'+HX.length:'')],['cds','Guide (CDS)'],['tl','Timeline'],['profile','Profile']];
@@ -2223,25 +2433,26 @@ ${res?.phone&&res.id!==(myId())?`<a class="btn wa" href="${esc(waUrl(res.phone,t
   const P={meds:`<div class="panel"><div class="row"><h2 style="margin:0">Current medications</h2><span class="sp"></span><button class="btn pr sm" data-a="addMed">+ Add drug</button></div>
 ${act.length?`<div class="scroll"><table class="stack"><thead><tr><th>Drug</th><th>Dose</th><th>Frequency</th><th>Route</th><th>Started</th><th>Duration</th><th></th></tr></thead><tbody>${act.map(medRow).join('')}</tbody></table></div>`:'<p class="muted">No active medications.</p>'}
 ${old.length?`<details><summary class="muted" style="cursor:pointer;padding:8px 0">Stopped medications (${old.length})</summary><table class="stack"><thead><tr><th>Drug</th><th>Dose</th><th>Frequency</th><th>Route</th><th>Started</th><th>Duration</th><th></th></tr></thead><tbody>${old.map(medRow).join('')}</tbody></table></details>`:''}</div>`,cds:glPanel(id,c),hx:hxPanel(id,c),tasks:tasksPanel(id,c),tl:timelinePanel(id,c),nur:nurHistPanel(id,c,false),kons:consultsPanel(id,c),scores:scoresPanel(id,c),notes:`<div class="panel"><div class="row"><h2 style="margin:0">Progress notes</h2><span class="sp"></span><input type="date" id="jump" value="${esc(sel)}" style="max-width:180px" aria-label="Go to date"></div>
-<div class="dstrip" style="margin:10px 0">${(ns.some(x=>x.date===T())?[]:[{date:T(),none:1}]).concat(ns).map(x=>`<button class="chip ${x.date===sel?'on':''}" data-a="selD" data-d="${esc(x.date)}">${x.date===T()?'Today':esc(fD(x.date))}${x.none?' · empty':''}</button>`).join('')}</div>
+<div class="dstrip" style="margin:10px 0">${(ns.some(x=>x.date===T())?[]:[{date:T(),none:1}]).concat(ns).map(x=>`<button class="chip ${(n?x.key===n.key:x.date===sel)?'on':''}" data-a="selD" data-d="${esc(x.key||x.date)}">${x.date===T()?'Today':esc(fD(x.date))}${x.none?' · empty':multi(x.date)?' · '+esc(dname(x.by)||'—'):''}</button>`).join('')}</div>
 ${n?noteView(n,ml):`<div class="empty"><p>No note for ${esc(fDW(sel))}.</p><button class="btn pr" data-a="note" data-d="${esc(sel)}">Write note for this day</button>${ml.length?`<div class="sec">Medication changes</div>${ml.map(x=>`<div>${esc(x.t)}</div>`).join('')}`:''}</div>`}</div>`,profile:`<div class="panel"><h2>Background</h2><div class="note"><dl>
 <dt>Admitted</dt><dd>${esc(fDW(c.admitted))}${c.legal?' · '+esc(c.legal):''}</dd>
 <dt>Resident</dt><dd>${esc(dname(c.residentId)||'—')}</dd><dt>Supervisor</dt><dd>${esc(dname(c.staffId)||'—')}</dd>
 <dt>Diagnosis</dt><dd>${esc(c.dx||'—')}</dd><dt>Comorbidities</dt><dd>${esc(c.comorb||'—')}</dd><dt>Allergies</dt><dd>${esc(c.allergies||'NKDA / not recorded')}</dd>
 <dt>Current symptoms</dt><dd>${esc(c.hx||'—')}</dd></dl></div>
-${isAdmin()?'<div class="row" style="margin-top:12px"><button class="btn sm" data-a="delCase">Delete case</button></div>':''}</div>`};
+<div class="row" style="margin-top:12px"><button class="btn sm" data-a="verCase">🕘 Who changed what</button>${isAdmin()?'<button class="btn sm" data-a="delCase">Delete case</button>':''}</div></div>`};
   $('#cv').innerHTML=heroH+`<div class="ctabs" role="tablist">${TABS.map(([k,l])=>`<button role="tab" class="${tab===k?'on':''}" data-a="ctab" data-k="${k}">${esc(l)}</button>`).join('')}</div>`+(P[tab]||P.notes);
 }
-const NOTE_REQ=['Appearance & behaviour','Speech','Mood / affect','Thought','Perception','Cognition','Insight / judgement','Risk','Plan'];
+const NOTE_REQ=['SI / HI','Appearance & behaviour','Speech','Mood / affect','Thought','Perception','Cognition','Insight / judgement','Risk','Plan'];
 function noteView(n,ml){
   const m=n.mse||{},r=n.risk||{};
-  const rows=[['Overnight / nursing',n.overnight],['Subjective',n.subjective],['Appearance & behaviour',m.app],['Speech',m.speech],['Mood / affect',m.mood],['Thought',m.thought],['Perception',m.perc],['Cognition',m.cog],['Insight / judgement',m.insight],['Adherence',n.adherence],['Side effects',[...(n.se||[]),n.seOther].filter(Boolean).join(', ')],['Risk',[['Suicide',r.suicide],['Violence',r.violence],['Absconding',r.abscond]].filter(x=>x[1]).map(x=>x[0]+': '+x[1]).join(' · ')],['Vitals / labs',n.vitals],['Impression',n.impression],['Plan',n.plan]].filter(x=>x[1]||NOTE_REQ.includes(x[0]));
-  return `<div class="note"><div class="row" style="margin-bottom:8px"><b>${esc(fDW(n.date))}</b>${stChip(n.status)}<span class="meta">by ${esc(dname(n.by)||'—')}${n.updatedAt?' · '+esc(fT(n.updatedAt)):''}</span><span class="sp"></span><button class="btn sm" data-a="note" data-d="${esc(n.date)}">Edit</button><a class="btn sm wa" href="${esc(waUrl('',caseText(D().cases[S.cid]||{},n)+'\n\n_'+fDW(n.date)+'_'))}" target="_blank" rel="noopener">WhatsApp</a></div>
+  const CPF={'Overnight / nursing':'n-ov','Appearance & behaviour':'n-app','Speech':'n-sp','Mood / affect':'n-mood','Thought':'n-th','Perception':'n-pe','Cognition':'n-cog','Impression':'n-imp','Adherence':'n-adh'},cp=k=>n.copied?.[CPF[k]]?` <span class="cptag">📋 copied from ${esc(fD(n.copied[CPF[k]]))}, not re-confirmed</span>`:'';
+  const rows=[['Overnight / nursing',n.overnight],['Subjective',n.subjective],['Appearance & behaviour',m.app],['Speech',m.speech],['Mood / affect',m.mood],['Thought',m.thought],['Perception',m.perc],['Cognition',m.cog],['Insight / judgement',m.insight],['Adherence',n.adherence],['Side effects',[...(n.se||[]),n.seOther].filter(Boolean).join(', ')],...(n.rk===2&&!RX_SI.test([m.thought,n.subjective,n.summary].join(' '))?[['SI / HI','']]:[]),['Risk',RK.filter(([k])=>r[k]).map(([k,l])=>l+': '+r[k]+(r[k]==='None'&&n.rk!==2?' (default, not confirmed)':'')).concat(n.rk===2&&RK.some(([k])=>r[k])?RK.filter(([k])=>!r[k]).map(x=>x[1]+': not assessed'):[]).join(' · ')],['Vitals / labs',n.vitals],['Impression',n.impression],['Plan',n.plan]].filter(x=>x[1]||NOTE_REQ.includes(x[0]));
+  return `<div class="note"><div class="row" style="margin-bottom:8px"><b>${esc(fDW(n.date))}</b>${stChip(n.status)}<span class="meta">by ${esc(dname(n.by)||'—')}${n.updatedAt?' · '+esc(fT(n.updatedAt)):''}</span>${n.key?obTick('cases/'+S.cid+'/notes/'+n.key,!S.demo):''}<span class="sp"></span>${mineNote(n)?`<button class="btn sm" data-a="note" data-d="${esc(n.key)}">Edit</button>`:myNote(S.cid,n.date)?'':`<button class="btn sm pr" data-a="note" data-d="${esc(n.date)}">+ My note</button>`}<button class="btn sm" data-a="verNote" data-d="${esc(n.key)}">🕘 Versions</button><a class="btn sm wa" href="${esc(waUrl('',caseText(D().cases[S.cid]||{},n)+'\n\n_'+fDW(n.date)+'_'))}" target="_blank" rel="noopener">WhatsApp</a></div>
 ${n.summary?`<p style="font-size:17px;font-weight:600;margin:4px 0 12px;white-space:pre-wrap">${esc(n.summary)}</p>`:''}
-<dl>${rows.map(([k,v])=>v?`<dt>${k}</dt><dd>${esc(v)}</dd>`:`<dt class="nrt">${k}</dt><dd class="nr">⚠ Not recorded · ما اتسجلش</dd>`).join('')}</dl>
+<dl>${rows.map(([k,v])=>v?`<dt>${k}</dt><dd>${esc(v)}${cp(k)}</dd>`:`<dt class="nrt">${k}</dt><dd class="nr">⚠ Not recorded · ما اتسجلش</dd>`).join('')}</dl>
 ${ml.length?`<div class="sec">Medication changes this day</div>${ml.map(x=>`<div>${esc(x.t)} <span class="muted">— ${esc(dname(x.by)||'')}</span></div>`).join('')}`:''}
 <div class="sec">Staff comments</div>${(n.comments||[]).map(x=>`<div class="cm"><div>${esc(x.t)}</div><div class="muted">${esc(dname(x.by)||'—')} · ${esc(fT(x.at))}</div></div>`).join('')||'<p class="muted">None yet.</p>'}
-<button class="btn sm" data-a="comment" data-d="${esc(n.date)}">+ Add comment</button></div>`;
+<button class="btn sm" data-a="comment" data-d="${esc(n.key)}">+ Add comment</button></div>`;
 }
 
 function drugsShell(){return `<div id="bn"></div><div class="title">Psychotropic drugs</div><p class="muted" style="margin-top:0">Adult reference doses for quick prescribing. Verify against the current formulary, and adjust for age, renal / hepatic function, pregnancy and interactions.</p>
@@ -2273,7 +2484,7 @@ ${rotaWeek()}
 ${grp.map(([k,l])=>{const L=ds.filter(d=>d.role===k).sort((a,b)=>(b.active!==false)-(a.active!==false)||String(a.name).localeCompare(b.name));return `<div class="panel"><h2>${l} · ${L.filter(d=>d.active!==false).length}</h2>${L.length?`<table class="stack"><thead><tr><th>Doctor</th><th>WhatsApp</th><th></th></tr></thead><tbody>${L.map(row).join('')}</tbody></table>`:'<p class="muted">None yet.</p>'}</div>`}).join('')}
 <div class="panel"><h2>My account</h2>${S.profile?`<p style="margin-top:0">${esc(S.profile.name)} · ${esc(S.profile.phone)}</p><div class="row"><button class="btn" data-a="chgPw">Change password</button><button class="btn" data-a="logout">Log out</button></div>`:'<p class="muted">Demo mode — not signed in.</p>'}
 <label style="display:flex;gap:10px;align-items:center;font-size:15px;color:inherit;margin-top:14px"><input type="checkbox" id="ini" style="width:22px;min-height:22px" ${initialsOnly()?'checked':''}> Share patient initials only on WhatsApp</label>
-<p class="muted">Only approved doctors can see cases. The admin approves join requests, edits roles, and deactivates doctors who leave. Forgotten password: the admin resets it from the Supabase dashboard (Authentication → Users).</p></div>${isAdmin()?`<div class="panel"><h2>Nursing view</h2><p class="muted" style="margin-top:0">See the app the way nurses see it: patient list, medication round and shift ratings. Nurses join with “Request to join” and pick Nurse; you approve them here.</p><button class="btn" data-a="asNurse">${S.asNurse?'Exit nurse preview':'Preview nurse view'}</button></div>`:''}${lockPanel()}<div class="credit"><img src="${CLOGO}" alt="Elemam Clinic" class="credit-logo">Developed by <b>Mohamed Elemam</b></div>`;
+<p class="muted">Only approved doctors can see cases. The admin approves join requests, edits roles, and deactivates doctors who leave. Forgotten password: the admin resets it from the Supabase dashboard (Authentication → Users).</p></div>${isAdmin()?`<div class="panel"><h2>Nursing view</h2><p class="muted" style="margin-top:0">See the app the way nurses see it: patient list, medication round and shift ratings. Nurses join with “Request to join” and pick Nurse; you approve them here.</p><button class="btn" data-a="asNurse">${S.asNurse?'Exit nurse preview':'Preview nurse view'}</button></div>`:''}${bkPanel()}${lockPanel()}<div class="credit"><img src="${CLOGO}" alt="Elemam Clinic" class="credit-logo">Developed by <b>Mohamed Elemam</b></div>`;
 }
 /* ---------- consultations (العروض) ---------- */
 const SPECS=[['IM','Internal medicine · باطنة'],['OBG','Ob/Gyn · نسا'],['PED','Pediatrics · أطفال'],['NEU','Neurology · مخ وأعصاب'],['SUR','General surgery · جراحة'],['ORT','Orthopedics · عظام'],['CAR','Cardiology · قلب'],['CHE','Chest · صدر'],['ENT','ENT · أنف وأذن'],['OPH','Ophthalmology · رمد'],['DER','Dermatology · جلدية'],['URO','Urology · مسالك'],['TOX','Toxicology · سموم'],['ANE','Anesthesia / ECT · تخدير'],['DEN','Dental · أسنان'],['OTH','Other · أخرى']];
@@ -2368,11 +2579,14 @@ function route(){
 }
 
 /* ---------- modals ---------- */
-function modal(html,key){ $('#modal').innerHTML=`<div class="ov" data-a="bg"><div class="md" role="dialog" aria-modal="true"><div class="mdbar"><button type="button" class="mdx" data-a="mdExit" aria-label="Close · خروج">✕</button></div>${html}</div></div>`;S.mkey=key||null;S.mdirty=false;S.mexit=false;
-  if(key){const dr=LS.get('pw.draft.'+key,null);if(dr)S.mdirty=true;if(dr)Object.entries(dr).forEach(([i,v])=>{const e=document.getElementById(i);if(!e)return;if(e.type==='checkbox')e.checked=v;else e.value=v});}
+function modal(html,key){ $('#modal').innerHTML=`<div class="ov" data-a="bg"><div class="md" role="dialog" aria-modal="true"><div class="mdbar"><button type="button" class="mdx" data-a="mdExit" aria-label="Close · خروج">✕</button></div>${html}</div></div>`;S.mkey=key||null;S.mdirty=false;S.mexit=false;S.cpy={};
+  S.mbase={};$('#modal').querySelectorAll('input[id],select[id],textarea[id]').forEach(e=>S.mbase[e.id]=e.type==='checkbox'?e.checked:e.value);
+  // a draft restores only what the doctor had changed, and remembers what was on screen at the time
+  if(key){const dr=LS.get('pw.draft.'+key,null);if(dr){S.mdirty=true;const B=dr.__b;Object.entries(dr).forEach(([i,v])=>{const e=document.getElementById(i);if(!e||i.startsWith('__')||(B&&i in B&&B[i]===v))return;if(e.type==='checkbox')e.checked=v;else e.value=v;if(B&&i in B)S.mbase[i]=B[i]});S.cpy=dr.__cp||{}}}
   $('#modal').querySelector('input:not([type=checkbox]),select,textarea')?.focus({preventScroll:true});
 }
-function closeModal(){if(typeof aiStop==='function')aiStop();$('#modal').innerHTML='';S.mkey=null;S.mdirty=false}
+function closeModal(){if(typeof aiStop==='function')aiStop();$('#modal').innerHTML='';S.mkey=null;S.mdirty=false;if(S.reload){S.reload=false;setTimeout(()=>sbLoad().catch(()=>{}),50)}}
+function draftSave(){if(!S.mkey)return;const o={};$('#modal').querySelectorAll('input[id],select[id],textarea[id]').forEach(x=>{if(x.type!=='file'&&x.type!=='password')o[x.id]=x.type==='checkbox'?x.checked:x.value});o.__b=S.mbase;o.__cp=S.cpy;if(S.mkey==='case-new'&&S.cf)o.__cf=S.cf.meds;LS.set('pw.draft.'+S.mkey,o)}
 const mdSaveBtn=()=>{const m=$('#modal');if(!m)return null;return [...m.querySelectorAll('button[data-a^="save"],button.btn.pr[data-a]')].filter(b=>!/^(ai|q|cfAdd|pk)/.test(b.dataset.a)&&!b.closest('.aibox')).pop()||null};
 function mdExit(){if(!$('#modal').innerHTML)return;if(!S.mdirty){closeModal();return}const sv=mdSaveBtn();if($('#modal .mdq'))return;
   $('#modal .md').insertAdjacentHTML('beforeend',`<div class="mdq" role="alertdialog" aria-label="Unsaved changes"><div class="mdq-in"><b>Leave this page? · تخرج؟</b><p class="muted" style="margin:6px 0 12px">You have unsaved changes · في تعديلات لسه ما اتحفظتش</p><div class="row" style="flex-wrap:wrap;gap:8px">${sv?'<button class="btn pr" data-a="mdqSave">💾 Save & exit · حفظ وخروج</button>':''}<button class="btn" data-a="mdqDrop" style="color:var(--ac)">Exit without saving · خروج من غير حفظ</button><button class="btn" data-a="mdqStay">Keep editing · كمّل</button></div></div></div>`)}
@@ -2385,7 +2599,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='gq'){S.gq=e.target.value;guideFill();return}
   if(['c-dx','c-age','c-com'].includes(e.target.id))cfGlDraw();
   if(e.target.id==='pkq'){S.pick.q=e.target.value;pickList();return}
-  if(S.mkey&&e.target.closest('#modal')){const o={};$('#modal').querySelectorAll('input[id],select[id],textarea[id]').forEach(x=>o[x.id]=x.type==='checkbox'?x.checked:x.value);LS.set('pw.draft.'+S.mkey,o)}
+  if(S.mkey&&e.target.closest('#modal'))draftSave()
 });
 document.addEventListener('change',e=>{
   if(e.target.id==='lkAfter'){LS.set('pw.lock',{...lkCfg(),after:+e.target.value});toast('Saved');return}
@@ -2414,58 +2628,70 @@ function caseForm(id){
 ${ta('c-dx','Working diagnosis (ICD-11 / DSM-5-TR) · tap or type',c.dx)}<div class="w" id="cfgl"></div>${ta('c-com','Comorbidities',c.comorb)}${ta('c-all','Allergies',c.allergies)}${ta('c-hx','Current symptoms / presentation · الأعراض الحالية',c.hx)}
 <div class="w"><label>Current medications · الأدوية الحالية</label><div id="cfm"></div><button class="btn sm pr" data-a="cfAdd" style="margin-top:8px">+ Add drug</button><div id="cfpk"></div></div>
 ${sel('c-res','Resident',docOpts('resident',c.residentId))}${sel('c-sup','Supervisor (staff)',docOpts('staff',c.staffId))}${sel('c-st','Status',opt(Object.entries(STATUS),c.status))}
-${sel('c-rs','Suicide risk',opt(RISK,r.suicide||'None'))}${sel('c-rv','Violence risk',opt(RISK,r.violence||'None'))}${sel('c-ra','Absconding risk',opt(RISK,r.abscond||'None'))}
+${sel('c-rs','Suicide risk',opt(RKO,rkVal(r,'suicide')))}${sel('c-rv','Violence risk',opt(RKO,rkVal(r,'violence')))}${sel('c-ra','Absconding risk',opt(RKO,rkVal(r,'abscond')))}<p class="muted w" style="margin:-4px 0 4px">${id?esc(rkHint(r)):'Risk stays “Not assessed” until you choose · الخطورة لازم تختارها بنفسك'}</p>
 ${ta('c-sum','Current summary (shown first)',c.summary,'e.g. Calmer, sleeping 6 h, still hallucinating at night; plan ↑ olanzapine')}</div>
 <div class="row"><button class="btn pr" data-a="saveCase" data-id="${esc(id||'')}">Save case</button><button class="btn" data-a="close">Cancel</button></div>`,'case-'+(id||'new'));
-  S.cf={meds:(c.meds||[]).filter(m=>m.active).map(m=>({...m}))};cfDraw();cfGlDraw();pkMount();
+  S.cf={meds:(!id&&LS.get('pw.draft.case-new',null)?.__cf)||(c.meds||[]).filter(m=>m.active).map(m=>({...m})),had:(c.meds||[]).filter(m=>m.active).map(m=>m.id)};cfDraw();cfGlDraw();pkMount();
 }
-function cfDraw(){const L=S.cf?.meds||[];const el=$('#cfm');if(!el)return;
+function cfDraw(){if(S.mkey==='case-new'&&S.mdirty)draftSave();const L=S.cf?.meds||[];const el=$('#cfm');if(!el)return;
   el.innerHTML=L.length?`<table class="stack"><thead><tr><th>Drug</th><th>Dose</th><th>Frequency</th><th>Duration</th><th></th></tr></thead><tbody>${L.map(m=>`<tr><td><b>${esc(m.n)}</b>${m.pre?' <span class="tag" style="border-color:var(--pri);color:var(--pri)">Before admission</span>':''}${m.note?`<div class="muted">${esc(m.note)}</div>`:''}</td><td>${esc(doseTxt(m))}${m.r&&m.r!=='PO'?' · '+esc(m.r):''}</td><td>${esc(m.f)}</td><td>${esc(DURATIONS.find(d=>d[0]===m.dur)?.[1]||'')}</td><td><div class="row"><button class="btn sm" data-a="cfChg" data-m="${esc(m.id)}">Change</button><button class="btn sm" data-a="cfRm" data-m="${esc(m.id)}">Remove</button></div></td></tr>`).join('')}</tbody></table>`:'<p class="muted" style="margin:4px 0">No medications added.</p>'}
 async function saveCase(id){
   const name=v('c-name');if(!name)return toast('Patient name / initials is required');
-  const old=id?D().cases[id]:{};const nid_=id||nid();const st=v('c-st');const sum=v('c-sum');const now=new Date().toISOString();
-  const c={...old,name,fileNo:v('c-file'),bed:v('c-bed'),unit:v('c-unit'),age:v('c-age'),sex:v('c-sex'),admitted:v('c-adm'),legal:v('c-legal'),dx:v('c-dx'),comorb:v('c-com'),allergies:v('c-all'),hx:v('c-hx'),residentId:v('c-res'),staffId:v('c-sup'),status:st,risk:{suicide:v('c-rs'),violence:v('c-rv'),abscond:v('c-ra')},summary:sum,meds:old.meds||[],medLog:old.medLog||[],createdAt:old.createdAt||now,updatedAt:now};
-  if(S.cf){const by=myId(),om=old.meds||[],log=[...(old.medLog||[])],keep=new Set(S.cf.meds.map(m=>m.id));const dl=m=>DURATIONS.find(d=>d[0]===m.dur)?.[1]||'';
-    const meds=om.map(m=>m.active&&!keep.has(m.id)?(log.push({d:T(),by,t:`Stopped ${m.n} ${m.dose} ${m.f} (removed in case form)`}),{...m,active:false,stop:T(),why:'Removed'}):m);
-    S.cf.meds.forEach(m=>{const i=meds.findIndex(o=>o.id===m.id);if(i<0){meds.push(m);log.push({d:T(),by,t:`${m.pre?'Home medication (before admission)':'Started'}: ${m.n} ${doseTxt(m)} ${m.f} ${m.r}${dl(m)?' ('+dl(m)+')':''}`})}else{const o=meds[i];if(o.dose!==m.dose||o.f!==m.f||o.tabs!==m.tabs||o.pre!==m.pre||o.r!==m.r||o.dur!==m.dur||o.note!==m.note){log.push({d:T(),by,t:`Changed ${m.n}: ${doseTxt(o)} ${o.f} → ${doseTxt(m)} ${m.f} ${m.r}${dl(m)?' ('+dl(m)+')':''}`});meds[i]=m}}});
+  const old=id?D().cases[id]:{};if(!old)return toast('This case is no longer available');const nid_=id||nid(),now=new Date().toISOString(),by=myId();
+  const F={name:'c-name',fileNo:'c-file',bed:'c-bed',unit:'c-unit',age:'c-age',sex:'c-sex',admitted:'c-adm',legal:'c-legal',dx:'c-dx',comorb:'c-com',allergies:'c-all',hx:'c-hx',residentId:'c-res',staffId:'c-sup',status:'c-st',summary:'c-sum'};
+  // an existing case: send only what this doctor changed, with the value they saw, so a colleague's changes are never overwritten
+  const c={},was={},ch=e=>v(e)!==String(S.mbase?.[e]??'').trim();
+  Object.entries(F).forEach(([k,e])=>{if(id&&!ch(e))return;c[k]=v(e);if(id&&k!=='status')was[k]=S.mbase[e]===String(old[k]??'')?(old[k]??null):S.mbase[e]});
+  const risk=rkRead('c');if(id)RK.forEach(([k],i)=>{if(!ch(['c-rs','c-rv','c-ra'][i]))delete risk[k]});
+  if(S.cf){const om=old.meds||[],log=[...(old.medLog||[])],keep=new Set(S.cf.meds.map(m=>m.id)),had=new Set(S.cf.had);const dl=m=>DURATIONS.find(d=>d[0]===m.dur)?.[1]||'';
+    const meds=om.map(m=>m.active&&had.has(m.id)&&!keep.has(m.id)?(log.push({m:m.id,d:T(),by,t:`Stopped ${m.n} ${m.dose} ${m.f} (removed in case form)`}),{...m,active:false,stop:T(),why:'Removed'}):m);
+    S.cf.meds.forEach(m=>{const i=meds.findIndex(o=>o.id===m.id);if(i<0){meds.push(m);log.push({m:m.id,d:T(),by,t:`${m.pre?'Home medication (before admission)':'Started'}: ${m.n} ${doseTxt(m)} ${m.f} ${m.r}${dl(m)?' ('+dl(m)+')':''}`})}else{const o=meds[i];if(o.active&&(o.dose!==m.dose||o.f!==m.f||o.tabs!==m.tabs||o.pre!==m.pre||o.r!==m.r||o.dur!==m.dur||o.note!==m.note)){log.push({m:m.id,d:T(),by,t:`Changed ${m.n}: ${doseTxt(o)} ${o.f} → ${doseTxt(m)} ${m.f} ${m.r}${dl(m)?' ('+dl(m)+')':''}`});meds[i]=m}}});
     c.meds=meds;c.medLog=log}
-  if(sum!==(old.summary||'')){c.summaryAt=now;c.summaryBy=myId()}
-  if(st==='discharged'&&old.status!=='discharged')c.dischargedOn=T();
-  if(!id)c.hxNeed=true;
-  if(await put('cases/'+nid_,c)){LS.del('pw.draft.case-'+(id||'new'));S.cf=null;closeModal();toast('Case saved');if(!id){location.hash='case-'+nid_;setTimeout(()=>hxForm(nid_,0),350)}}
+  c.updatedAt=now;
+  if('summary' in c&&c.summary!==(old.summary||'')){c.summaryAt=now;c.summaryBy=by}
+  if('status' in c){c.statusAt=now;if(c.status==='discharged'&&old.status!=='discharged')c.dischargedOn=T()}
+  if(!id){c.createdAt=now;c.hxNeed=true;c.risk={};Object.entries(risk).forEach(([k,x])=>Object.assign(c.risk,{[k]:x,[k+'At']:now,[k+'By']:by}))}
+  if(await put('cases/'+nid_,c,!!id,id?{was,risk}:{})){LS.del('pw.draft.case-'+(id||'new'));S.cf=null;closeModal();toast('Case saved');if(!id){location.hash='case-'+nid_;setTimeout(()=>hxForm(nid_,0),350)}}
 }
 
-function noteForm(date){
-  const cid=S.cid,c=D().cases[cid],n=(D().notes[cid]||{})[date]||{};const m=n.mse||{},r=n.risk||c.risk||{};
+function noteForm(k){
+  const cid=S.cid,c=D().cases[cid],date=k.slice(0,10),own=(D().notes[cid]||{})[k],key=own&&mineNote(own)?k:myKey(cid,date);
+  const n=(D().notes[cid]||{})[key]||{};const m=n.mse||{},r=n.risk||{},rv=q=>n.rk===2||(r[q]&&r[q]!=='None')?r[q]||'':'';S.nwas=n.updatedAt??null;const oth=dayNotes(cid,date).filter(x=>x.key!==key);
   const prev=notesOf(cid).find(x=>x.date<date);
-  modal(`<h2>Progress note · ${esc(fDW(date))}</h2><p class="muted" style="margin-top:-6px">${esc(c.name)} · Bed ${esc(c.bed||'–')}${prev?' · previous note '+esc(fD(prev.date)):''}</p>
+  modal(`<h2>Progress note · ${esc(fDW(date))}</h2><p class="muted" style="margin-top:-6px">${esc(c.name)} · Bed ${esc(c.bed||'–')}${prev?' · previous note '+esc(fD(prev.date)):''}</p>${oth.length?`<p class="muted" style="margin-top:-6px">Already written this day by ${esc(oth.map(x=>dname(x.by)||'a colleague').join(', '))}. Yours is saved separately.</p>`:''}
 <div class="fg">${sel('n-st','Status today',opt(Object.entries(STATUS),n.status||c.status))}${sel('n-adh','Adherence',opt([['','—'],'Good','Partial','Refusing','Covert / IM'],n.adherence))}
 ${ta('n-sum','Today in one line — becomes the case summary',n.summary,'e.g. Less agitated, slept 7 h, no PRN; persecutory delusions persist')}
 ${ta('n-ov','Overnight / nursing report',n.overnight,'Sleep, intake, PRN given, incidents, restraint')}${ta('n-sub','Subjective',n.subjective,'')}</div>
 <div class="sec">Mental state examination</div><p class="muted" style="margin:-4px 0 8px;font-size:13px">Tap to write · اضغط للاختيار، والكتابة اختيارية</p><div class="row" style="margin-bottom:10px"><button type="button" class="btn sm" data-a="mseNormal">✓ Normal MSE</button>${prev?.mse?'<button type="button" class="btn sm" data-a="msePrev">↺ Same as last note</button>':''}</div><div class="fg">
 ${ta('n-app','Appearance & behaviour',m.app)}${ta('n-sp','Speech',m.speech)}${ta('n-mood','Mood / affect',m.mood)}${ta('n-th','Thought form / content',m.thought)}${ta('n-pe','Perception',m.perc)}${ta('n-cog','Cognition',m.cog)}${ta('n-ins','Insight / judgement',m.insight)}</div>
 <div class="sec">Side effects, risk, vitals</div><div class="chips" style="margin-bottom:10px">${SE.map((x,i)=>`<label class="chip" style="margin:0;color:inherit;font-weight:400;display:flex;gap:6px;align-items:center"><input type="checkbox" id="n-se${i}" style="width:18px;min-height:18px" ${(n.se||[]).includes(x)?'checked':''}>${esc(x)}</label>`).join('')}</div>
-<div class="fg">${inp('n-seo','Other side effects',n.seOther,'text',1)}${sel('n-rs','Suicide risk',opt(RISK,r.suicide||'None'))}${sel('n-rv','Violence risk',opt(RISK,r.violence||'None'))}${sel('n-ra','Absconding risk',opt(RISK,r.abscond||'None'))}
+<div class="fg">${inp('n-seo','Other side effects',n.seOther,'text',1)}<p class="muted w" style="margin:0">${esc(rkHint(c.risk))} <b>Assess today · قيّم النهارده</b></p>${sel('n-rs','Suicide risk',opt(RKO,rv('suicide')))}${sel('n-rv','Violence risk',opt(RKO,rv('violence')))}${sel('n-ra','Absconding risk',opt(RKO,rv('abscond')))}
 ${inp('n-vit','Vitals / labs',n.vitals,'text',1,'BP, HR, T, weight, Li level, CBC, ECG…')}${ta('n-imp','Impression',n.impression)}${ta('n-plan','Plan',n.plan,'Investigations, medication changes, leave, family meeting, ECT…')}</div>
 <label style="display:flex;gap:10px;align-items:center;font-size:15px;color:inherit;margin-bottom:12px"><input type="checkbox" id="n-upd" style="width:22px;min-height:22px" ${date>=(c.lastNote?.date||'')?'checked':''}> Update the case's current status, summary and risk</label>
-<div class="row"><button class="btn pr" data-a="saveNote" data-d="${esc(date)}">Save note</button><button class="btn" data-a="close">Cancel</button></div>`,'note-'+cid+'-'+date);pkMount();
+<div class="row"><button class="btn pr" data-a="saveNote" data-d="${esc(key)}">Save note</button><button class="btn" data-a="close">Cancel</button></div>`,'note-'+cid+'-'+key);if(!Object.keys(S.cpy).length&&n.copied)S.cpy=Object.fromEntries(Object.entries(n.copied).map(([f,d])=>[f,{d,v:v(f)}]));pkMount();cpDraw();
 }
-async function saveNote(date){
-  const cid=S.cid,c=D().cases[cid],old=(D().notes[cid]||{})[date]||{};const by=myId();const now=new Date().toISOString();
+async function saveNote(key){
+  const cid=S.cid,date=key.slice(0,10),c=D().cases[cid],old=(D().notes[cid]||{})[key]||{};const by=myId();const now=new Date().toISOString();
+  const copied={};Object.entries(S.cpy).forEach(([f,x])=>{if(v(f)&&v(f)===x.v)copied[f]=x.d});
   const n={...old,date,by:old.by||by,editedBy:by,status:v('n-st'),adherence:v('n-adh'),summary:v('n-sum'),overnight:v('n-ov'),subjective:v('n-sub'),
     mse:{app:v('n-app'),speech:v('n-sp'),mood:v('n-mood'),thought:v('n-th'),perc:v('n-pe'),cog:v('n-cog'),insight:v('n-ins')},
-    se:SE.filter((x,i)=>document.getElementById('n-se'+i)?.checked),seOther:v('n-seo'),risk:{suicide:v('n-rs'),violence:v('n-rv'),abscond:v('n-ra')},vitals:v('n-vit'),impression:v('n-imp'),plan:v('n-plan'),comments:old.comments||[],updatedAt:now};
+    se:SE.filter((x,i)=>document.getElementById('n-se'+i)?.checked),seOther:v('n-seo'),risk:rkRead('n'),rk:2,copied,vitals:v('n-vit'),impression:v('n-imp'),plan:v('n-plan'),comments:old.comments||[],createdAt:old.createdAt||now,updatedAt:now};
   if(!n.summary&&!n.subjective&&!n.plan)return toast('Write at least the one-line summary or the plan');
   const upd=$('#n-upd')?.checked;
-  if(!(await put('cases/'+cid+'/notes/'+date,n)))return;
-  const cu={lastNote:date>=(c.lastNote?.date||'')?{date,by:n.by,status:n.status}:c.lastNote,updatedAt:now};
-  if(upd){cu.status=n.status;cu.risk=n.risk;if(n.summary){cu.summary=n.summary;cu.summaryAt=now;cu.summaryBy=by}if(n.status==='discharged'&&c.status!=='discharged')cu.dischargedOn=date}
-  await put('cases/'+cid,cu,true);
-  LS.del('pw.draft.note-'+cid+'-'+date);S.sel[cid]=date;closeModal();toast('Note saved');
+  if(!(await put('cases/'+cid+'/notes/'+key,n,false,{was:S.nwas})))return;
+  const cu={updatedAt:now};if(date>=(c.lastNote?.date||''))cu.lastNote={date,by:n.by,status:n.status,at:now};
+  if(upd){cu.status=n.status;cu.statusAt=now;if(n.summary){cu.summary=n.summary;cu.summaryAt=now;cu.summaryBy=by}if(n.status==='discharged'&&c.status!=='discharged')cu.dischargedOn=date}
+  await put('cases/'+cid,cu,true,{risk:upd?n.risk:{}});
+  LS.del('pw.draft.note-'+cid+'-'+key);S.sel[cid]=key;closeModal();toast('Note saved');const miss=rkMiss({...n.risk,...Object.fromEntries(RK.map(([k])=>[k+'At',n.risk[k]&&1]))});if(miss.length&&upd)holdToast('Note saved · ⚠ risk not assessed today: '+miss.join(', '));
 }
-function commentForm(date){modal(`<h2>Comment on ${esc(fDW(date))} note</h2>${ta('cm-t','Comment',"",'e.g. Agree; check lithium level tomorrow before increasing')}<div class="row" style="margin-top:12px"><button class="btn pr" data-a="saveCm" data-d="${esc(date)}">Add comment</button><button class="btn" data-a="close">Cancel</button></div>`)}
-async function saveCm(date){const t=v('cm-t');if(!t)return;const n=(D().notes[S.cid]||{})[date];if(!n)return;
-  if(await put('cases/'+S.cid+'/notes/'+date,{comments:[...(n.comments||[]),{by:myId(),t,at:new Date().toISOString()}]},true)){closeModal();toast('Comment added')}}
+/* text copied from an earlier note stays marked until the doctor confirms or edits it */
+function cpDraw(){document.querySelectorAll('#modal .cpt').forEach(x=>x.remove());Object.entries(S.cpy||{}).forEach(([f,x])=>{const lb=document.querySelector(`#modal label[for="${f}"]`);if(!lb||!v(f)||v(f)!==x.v)return;lb.insertAdjacentHTML('beforeend',` <button type="button" class="cpt" data-a="cpOk" data-f="${f}">📋 copied from ${esc(fD(x.d))} — tap if still true</button>`)})}
+function cpSet(map,d){const m=Object.fromEntries(Object.entries(map).filter(([,x])=>x));Object.keys(m).forEach(f=>S.cpy[f]={d,v:String(m[f]).trim()});pkSet(m);cpDraw();draftSave()}
+document.addEventListener('input',e=>{if(S.cpy?.[e.target.id])cpDraw()});
+Object.assign(OA,{cpOk:b=>{delete S.cpy[b.dataset.f];cpDraw();draftSave()}});
+function commentForm(key){modal(`<h2>Comment on ${esc(fDW(key.slice(0,10)))} note</h2>${ta('cm-t','Comment',"",'e.g. Agree; check lithium level tomorrow before increasing')}<div class="row" style="margin-top:12px"><button class="btn pr" data-a="saveCm" data-d="${esc(key)}">Add comment</button><button class="btn" data-a="close">Cancel</button></div>`,'cm-'+S.cid+'-'+key)}
+async function saveCm(key){const t=v('cm-t');if(!t)return;const n=(D().notes[S.cid]||{})[key];if(!n)return;
+  if(await put('cases/'+S.cid+'/notes/'+key,{id:nid(),by:myId(),t,at:new Date().toISOString()},true,{cm:true})){LS.del('pw.draft.cm-'+S.cid+'-'+key);closeModal();toast('Comment added')}}
 
 /* drug picker */
 function pickOpen(medId,inForm){
@@ -2501,14 +2727,14 @@ async function pkSave(){
   const by=myId();const meds=(c.meds||[]).map(m=>({...m}));const log=[...(c.medLog||[])];
   const nm={id:P.medId||nid(),n:x.n,c:x.c,dose,u:v('pk-u'),f:v('pk-f'),r:v('pk-r'),start:v('pk-s')||T(),dur:v('pk-dur'),note:v('pk-n'),tabs:+v('pk-t')||1,pre:!!$('#pk-pre')?.checked,active:true};
   const dl=DURATIONS.find(d=>d[0]===nm.dur)?.[1]||'';
-  if(P.medId){const i=meds.findIndex(m=>m.id===P.medId);const o=meds[i];meds[i]=nm;log.push({d:T(),by,t:`Changed ${x.n}: ${doseTxt(o)} ${o.f} → ${doseTxt(nm)} ${nm.f} ${nm.r}${dl?' ('+dl+')':''}`})}
-  else{meds.push(nm);log.push({d:T(),by,t:`${nm.pre?'Home medication (before admission)':'Started'}: ${x.n} ${doseTxt(nm)} ${nm.f} ${nm.r}${dl?' ('+dl+')':''}`})}
+  if(P.medId){const i=meds.findIndex(m=>m.id===P.medId);const o=meds[i];meds[i]=nm;log.push({m:nm.id,d:T(),by,t:`Changed ${x.n}: ${doseTxt(o)} ${o.f} → ${doseTxt(nm)} ${nm.f} ${nm.r}${dl?' ('+dl+')':''}`})}
+  else{meds.push(nm);log.push({m:nm.id,d:T(),by,t:`${nm.pre?'Home medication (before admission)':'Started'}: ${x.n} ${doseTxt(nm)} ${nm.f} ${nm.r}${dl?' ('+dl+')':''}`})}
   if(await put('cases/'+S.cid,{meds,medLog:log,updatedAt:new Date().toISOString()},true)){closeModal();toast('Medication chart updated')}
 }
 function stopForm(mid){const m=(D().cases[S.cid].meds||[]).find(x=>x.id===mid);modal(`<h2>Stop ${esc(m.n)}</h2><div class="fg">${sel('sp-w','Reason',opt(['Course completed','Side effects','Ineffective','Switched','Patient refused','Discharged','Other']))}${inp('sp-x','Details','','text',1)}</div><div class="row"><button class="btn pr" data-a="stopSave" data-m="${esc(mid)}">Stop drug</button><button class="btn" data-a="close">Cancel</button></div>`)}
 async function stopSave(mid){const c=D().cases[S.cid];const by=myId();const why=[v('sp-w'),v('sp-x')].filter(Boolean).join(' — ');
   const meds=(c.meds||[]).map(m=>m.id===mid?{...m,active:false,stop:T(),why}:m);const m=meds.find(x=>x.id===mid);
-  if(await put('cases/'+S.cid,{meds,medLog:[...(c.medLog||[]),{d:T(),by,t:`Stopped ${m.n} ${m.dose} ${m.f} (${why})`}],updatedAt:new Date().toISOString()},true)){closeModal();toast('Drug stopped')}}
+  if(await put('cases/'+S.cid,{meds,medLog:[...(c.medLog||[]),{m:mid,d:T(),by,t:`Stopped ${m.n} ${m.dose} ${m.f} (${why})`}],updatedAt:new Date().toISOString()},true)){closeModal();toast('Drug stopped')}}
 
 function docForm(id){const d=id?(D().doctors[id]||S.pending?.[id]):{role:'resident',active:true,status:'active'};
   modal(`<h2>${id?'Edit doctor':'Add doctor'}</h2><div class="fg">${inp('d-n','Name',d.name,'text',1,'Dr. …')}${sel('d-r','Role',opt([['staff','Staff (أستاذ)'],['resident','Resident (نائب)'],['nurse','Nurse (تمريض)']],d.role))}${inp('d-t','Title / year',d.title,'text',0,'e.g. Lecturer, R2')}${inp('d-p','WhatsApp number',d.phone,'tel',0,'01xxxxxxxxx')}${sel('d-s','Status',opt([['active','Active'],['inactive','Inactive (no access)'],['pending','Pending']],d.status||(d.active===false?'inactive':'active')))}</div>
@@ -2566,17 +2792,17 @@ const A={
   approve:b=>decide(b.dataset.id,'active'),reject:b=>decide(b.dataset.id,'rejected'),
   authTab:b=>{S.gate=b.dataset.k;S.shell='';render()},
   recheck:()=>loadProfile(),
-  logout:async(b,force)=>{if(!force&&Q().length&&!confirm('Some changes are not synced yet and will be lost. Log out anyway?'))return;LS.del('pw.cache');LS.del('pw.queue');LS.del('pw.lock');LK.unlocked=false;lkHide();try{await S.sb?.auth.signOut()}catch{}S.profile=null;S.gate='login';S.shell='';location.hash='';render()},
+  logout:async(b,force)=>{if(!force&&mineQ().length&&!confirm(mineQ().length+' change(s) are not on the server yet. They stay encrypted on this phone and are sent when you log in here again. Log out?'))return;clearTimeout(sxCT);LS.del('pw.cache');await sxFlush();LS.del('pw.lock');LK.unlocked=false;lkHide();try{await S.sb?.auth.signOut()}catch{}S.profile=null;S.gate='login';S.shell='';location.hash='';render()},
   chgPw:()=>modal(`<h2>Change password</h2><div class="fg"><div class="w"><label for="np1">New password</label><input id="np1" type="password" autocomplete="new-password"></div><div class="w"><label for="np2">Repeat</label><input id="np2" type="password" autocomplete="new-password"></div></div><div class="row"><button class="btn pr" data-a="savePw">Save</button><button class="btn" data-a="close">Cancel</button></div>`),
   savePw:async()=>{const a=$('#np1').value;if(a.length<6)return toast('At least 6 characters');if(a!==$('#np2').value)return toast('Passwords do not match');const r=await S.sb.auth.updateUser({password:a});if(r.error)return toast(r.error.message);closeModal();toast('Password changed')},
   newDrug:()=>drugForm(),editDrug:b=>drugForm(b.dataset.id),saveDrug:b=>saveDrug(b.dataset.id),
   delDrug:async b=>{if(await del('drugs/'+b.dataset.id)){closeModal();toast('Removed')}},
   round:()=>{const t=roundText();modal(`<h2>Ward round for WhatsApp</h2><textarea id="rt" style="min-height:300px" readonly>${esc(t)}</textarea><div class="row" style="margin-top:12px"><a class="btn wa" href="${esc(waUrl('',t))}" target="_blank" rel="noopener">Open WhatsApp</a><button class="btn" data-a="copy" data-t="round">Copy</button><button class="btn" data-a="close">Close</button></div><p class="muted">WhatsApp opens with the text ready; pick the department group and send.</p>`)},
-  copy:async b=>{const t=b.dataset.t==='round'?roundText():caseText(D().cases[S.cid],(D().notes[S.cid]||{})[T()]);try{await navigator.clipboard.writeText(t);toast('Copied')}catch{toast('Copy blocked — select the text manually')}},
+  copy:async b=>{const t=b.dataset.t==='round'?roundText():caseText(D().cases[S.cid],dayNote(S.cid,T()));try{await navigator.clipboard.writeText(t);toast('Copied')}catch{toast('Copy blocked — select the text manually')}},
   demoOn:()=>{S.demo=makeDemo();S.shell='';route()},
   demoOff:()=>{S.demo=null;S.shell='';route()},
 };
-Object.assign(A,NA,VA,PA,HA,RA);
+Object.assign(A,NA,VA,PA,HA,RA,OA);
 Object.assign(A,{cRound:b=>{const id=b.dataset.k;if(S.cid!==id){location.hash='case-'+id;setTimeout(()=>{S.cid=id;noteForm(T())},350)}else noteForm(T())},cPresent:b=>{if(typeof watchNotes==='function')watchNotes(b.dataset.k);pvOpen(b.dataset.k)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='bg'&&e.target!==b)return;const f=A[b.dataset.a];if(f){if(b.tagName!=='A'||b.dataset.a==='go')e.preventDefault();f(b,e)}});
 addEventListener('hashchange',route);
@@ -2601,6 +2827,7 @@ function makeDemo(){
     [t]:{by:'d1',status:'improving',summary:'Calmer, slept 7 h, no PRN for 48 h. Delusions persist but less preoccupied.',overnight:'Slept 7 h, ate well, no PRN.',subjective:'Wants to call his mother.',mse:{app:'Calm, cooperative',speech:'Normal rate',mood:'"Better" / reactive',thought:'Persecutory delusions, less preoccupied',perc:'AH reduced, night only',cog:'Oriented ×3',insight:'Partial'},adherence:'Good',se:['Sedation'],risk:{suicide:'Low',violence:'Moderate',abscond:'Low'},vitals:'BP 120/80, HR 84, Wt 71 kg',impression:'FEP improving on olanzapine.',plan:'Continue; start lorazepam taper day 7; family psychoeducation Thursday.',comments:[]}},
    c2:{[a(1)]:{by:'d2',status:'stable',summary:'Sleep 5 h; still pressured speech; Li 0.9.',mse:{mood:'Elated / labile',thought:'Grandiose themes, less intense'},adherence:'Good',risk:{suicide:'None',violence:'Low',abscond:'Moderate'},vitals:'Li 0.9 mmol/L, TSH pending',plan:'Continue; TFT, U&E.',comments:[]}},
    c3:{[t]:{by:'d1',status:'worse',summary:'Persistent SI with plan; refusing food. 1:1 observation; ECT evaluation.',overnight:'Did not sleep; refused dinner and breakfast.',mse:{app:'Psychomotor retardation',speech:'Low, monotonous',mood:'"Hopeless" / constricted',thought:'Guilt, wish to die, active plan',cog:'Slowed',insight:'Poor'},adherence:'Partial',risk:{suicide:'High',violence:'None',abscond:'Moderate'},vitals:'BP 110/70, glucose 160',impression:'Severe depression with high suicide risk; food refusal.',plan:'1:1 obs; ECT work-up (anaesthesia consult, ECG, CXR); medical review for intake.',comments:[]}}};
+  Object.values(cases).forEach(c=>RK.forEach(([k])=>{if(c.risk[k]){c.risk[k+'At']=c.lastNote.date;c.risk[k+'By']=c.lastNote.by}}));
   return {doctors,cases,notes,drugs:{},roster:{[t]:{ids:['d1','d2'],note:'Night: Dr. Omar Khaled'}}};
 }
 
@@ -2621,8 +2848,9 @@ ${j?'<div class="w"><label for="a-pw2">Repeat password</label><input id="a-pw2" 
 <p class="muted" id="aerr" role="alert"></p>${j?'<p class="muted">After the admin approves you, log in with the same number and password.</p>':''}`;
 }
 async function loadProfile(){
-  const {data}=await S.sb.auth.getSession();const user=data?.session?.user;
-  if(!user){S.profile=null;S.gate=S.gate==='join'?'join':'login';S.shell='';lkHide();render();return}
+  const {data,error}=await S.sb.auth.getSession();const user=data?.session?.user;
+  if(!user){const ch=LS.get('pw.cache',null);if(ch?.profile&&error&&(isNetErr(error)||/Retryable/.test(error.name||''))){S.meId=ch.uid;S.profile=ch.profile;S.canEdit=!!ch.profile.is_admin;cacheLoad();S.gate=null;S.status='offline';S.shell='';route();lkGate();return}
+    S.profile=null;S.gate=S.gate==='join'?'join':'login';S.shell='';lkHide();render();return}
   const r=await S.sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
   if(r.error){const ch=LS.get('pw.cache',null);if(ch&&ch.uid===user.id&&ch.profile){S.meId=user.id;S.profile=ch.profile;S.canEdit=!!ch.profile.is_admin;cacheLoad();S.gate=null;S.status='offline';S.shell='';route();lkGate();return}throw r.error}
   const p=r.data;S.profile=p?{...p}:{id:user.id,name:'',phone:'',status:'pending'};
@@ -2657,7 +2885,8 @@ async function boot(){
   S.sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true}});
   S.gate='login';
   {const r=LS.get('pw.lock',null);if(r){S.meId=r.uid;lkShow('unlock')}}
-  S.sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){S.profile=null;S.gate='login';S.shell='';S.live={doctors:{},cases:{},notes:{},drugs:{},roster:{},nursing:{}};render()}});
+  S.sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){clearTimeout(sxCT);S.profile=null;S.gate='login';S.shell='';S.live={doctors:{},cases:{},notes:{},drugs:{},roster:{},nursing:{}};render()}});
+  await sxInit();
   try{await loadProfile()}catch{S.status='offline';render()}
   setInterval(()=>{if(document.visibilityState==='visible'&&S.profile&&!S.gate&&!$('#modal').innerHTML)sbLoad().catch(()=>{})},30000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.profile&&!S.gate)sbLoad().catch(()=>{})});
