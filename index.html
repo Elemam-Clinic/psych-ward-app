@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Psychiatry Ward</title>
 <meta name="description" content="Open-source ward app for psychiatry departments: inpatient cases, daily progress notes, medications, consultations, nursing round, guidelines and rating scales.">
-<meta name="theme-color" content="#4a3f66">
+<meta name="theme-color" content="#0f1b2d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -153,6 +153,49 @@ label{font-size:16px;font-weight:800;color:light-dark(#4a3f66,#cdbff2);margin-to
 .pkl{font-size:12.5px;font-weight:800;color:var(--ink);text-transform:uppercase;letter-spacing:.3px}
 .pkc{font-weight:500}.pkc.on{font-weight:800}
 .hero .title,.card h3{font-weight:800}
+/*surgtrack-style clear theme (overrides earlier palette)*/
+:root{--bg:light-dark(#f3f5f8,#0b1220);--pn:light-dark(#ffffff,#121b2c);--ink:light-dark(#0f172a,#e6edf7);--mu:light-dark(#5b6678,#97a3b6);--ln:light-dark(#dfe4ec,#263247);
+ --hd:light-dark(#0f1b2d,#18263f);--pri:light-dark(#0f7a68,#14a38b);--ac:light-dark(#d92d2d,#f05252);--acs:light-dark(#fde8e8,#3a1717);--gr:light-dark(#15803d,#22c55e);--lav:light-dark(#4f46e5,#818cf8);--amb:light-dark(#b45309,#f59e0b);--ambs:light-dark(#fff4e0,#33260f)}
+header{background:var(--hd)!important;border-bottom:3px solid var(--pri)!important;border-image:none!important}
+.logo{border:2px solid #fff!important;background:#fff!important}
+.btn{border-radius:10px;font-weight:700}
+.btn.pr{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.ai,.btn.ai2{background:var(--lav)!important;border-color:var(--lav)!important;color:#fff!important}
+.btn.ai2{background:light-dark(#eef0ff,#1e1f45)!important;color:light-dark(#3730a3,#c7d2fe)!important;border-color:light-dark(#c7cbfb,#3b3f8a)!important}
+.btn.dk{background:light-dark(#0f172a,#e6edf7);border-color:transparent;color:light-dark(#fff,#0f172a)}
+.btn.wa{background:light-dark(#e8f7ee,#123222);border-color:light-dark(#b7e4c7,#1f5a3a);color:light-dark(#14532d,#bbf7d0)}
+.actbar{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px;margin-bottom:4px}.actbar .btn{flex:none;min-height:44px}
+.btn.newb{background:light-dark(#e8f7ee,#123222);border-color:light-dark(#b7e4c7,#1f5a3a);color:light-dark(#14532d,#bbf7d0)}.btn.newb.lit{background:var(--gr);border-color:var(--gr);color:#fff;box-shadow:0 0 0 3px light-dark(#bbf7d0,#14532d)}
+.bdg{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:10px;background:var(--ac);color:#fff;font-size:12px;padding:0 6px}
+.srow{display:flex;gap:8px;margin-bottom:8px}.srow input{flex:1;min-width:0}
+.chip.on{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--pn)!important}
+.stats>*{border-radius:12px!important}
+.stats>:nth-child(5n+1){background:light-dark(#e6f4f1,#10302b)!important}.stats>:nth-child(5n+2){background:light-dark(#fff4e0,#33260f)!important}.stats>:nth-child(5n+3){background:light-dark(#fde8e8,#3a1717)!important}.stats>:nth-child(5n+4){background:light-dark(#fde8e8,#3a1717)!important}.stats>:nth-child(5n+5){background:light-dark(#eef0ff,#1e1f45)!important}
+.card{border:1.5px solid var(--ln);border-radius:14px;box-shadow:0 1px 2px #0000000d;gap:6px}
+.card.crit{border-color:light-dark(#f4a3a3,#7f2a2a);background:light-dark(#fff7f7,#1d1416)}
+.card.pend{border-color:light-dark(#f3d19c,#6b4a17)}
+.card h3{font-size:18px;margin:0}
+.ctop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.bed{font-size:12px;font-weight:800;background:light-dark(#0f172a,#e6edf7);color:light-dark(#fff,#0f172a);border-radius:6px;padding:2px 8px}
+.cdx{font-weight:800;font-size:15.5px;color:var(--ink)}
+.cchips{display:flex;flex-wrap:wrap;gap:5px}.cchips:empty{display:none}
+.tag{border-radius:6px;font-weight:700}
+.tag.tpend,.tag.tord{border-color:var(--amb);color:var(--amb);background:var(--ambs)}
+.tag.tnew{border-color:var(--gr);color:#fff;background:var(--gr)}
+.tag.tsc{border-color:var(--lav);color:var(--lav)}
+.card .tag:not(.tpend):not(.tord):not(.tnew):not(.tsc){background:var(--acs)}
+.cact{display:grid;grid-template-columns:1fr 1fr 1.25fr auto;gap:6px;margin-top:6px}.cact .btn{min-height:42px;padding:6px 8px;font-size:14px;white-space:nowrap}
+.st.worse{background:var(--ac)}.st.static{background:var(--ambs);color:var(--amb)}.st.improving{background:var(--gr)}
+.hero{background:var(--hd)!important}
+.ctabs button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+nav.tabs a.on{color:var(--pri);box-shadow:inset 0 3px 0 var(--pri)}
+.sec,dt,.note dt,label{color:light-dark(#0f3d36,#9ee6d6)!important}.sec{border-inline-start-color:var(--pri)!important}
+label.fmiss::after,.note dt.nrt,.note dd.nr,.sec.secmiss{color:var(--amb)!important}
+.pkc.on,.hxd.on{background:var(--pri);border-color:var(--pri)}
+.aibox{background:light-dark(#eef0ff,#1a1b3a)!important;border-color:light-dark(#c7cbfb,#3b3f8a)!important}
+#qadd{background:var(--lav)!important}
+.pv-h{background:var(--hd)}.tl-d{color:var(--pri)}
+.warn{background:var(--ambs);color:var(--amb)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1908,7 +1951,7 @@ ${n.date?`<dt class="pv-sec">MSE · ${esc(fD(n.date))}</dt><dd></dd>`:''}${R('Ap
 ${R('Medications',act.map(x=>x.n+' '+doseTxt(x)+' '+x.f+(x.r&&x.r!=='PO'?' '+x.r:'')).join('\n'))}${R('Scores',sc.map(x=>(SCALES.find(s=>s.id===x.s)?.t||x.s)+' '+x.total+' ('+fD(x.d)+')').join(' · '))}
 ${R('Consults pending',kp.map(k=>specEn(k.spec)+': '+k.reason).join('\n'))}${R('Impression',n.impression)}${R('Plan',n.plan)}${R('Pending orders',pendT(c).map(t=>t.t).join('\n'))}</dl>`}
 function pvOpen(id){let el=document.getElementById('present');if(!el){el=document.createElement('div');el.id='present';el.setAttribute('role','dialog');document.body.appendChild(el)}S.pv=id||S.cid;el.innerHTML=presentH(S.pv);el.scrollTop=0;el.style.display='block';qaVis()}
-function pvClose(){const el=document.getElementById('present');if(el)el.style.display='none';qaVis();if(S.pv&&S.pv!==S.cid)location.hash='case-'+S.pv;S.pv=null}
+function pvClose(){const el=document.getElementById('present');if(el)el.style.display='none';qaVis();if(S.view==='case'&&S.pv&&S.pv!==S.cid)location.hash='case-'+S.pv;S.pv=null}
 function pvGo(b){const L=wardOrder(),i=L.indexOf(S.pv);if(i<0)return;pvOpen(L[(i+(+b.dataset.d)+L.length)%L.length])}
 /* timeline */
 function timelinePanel(id,c){const E=[];const add=(d,ic,t,sub)=>{if(d)E.push({d:String(d),ic,t,sub})};
@@ -1923,6 +1966,7 @@ function timelinePanel(id,c){const E=[];const add=(d,ic,t,sub)=>{if(d)E.push({d:
   return `<div class="panel"><h2>Timeline</h2>${E.length?E.map(e=>{const hd=e.d!==last?`<div class="tl-d">${esc(fDW(e.d))}</div>`:'';last=e.d;return hd+`<div class="tl"><span class="tl-i">${e.ic}</span><div><b>${esc(e.t)}</b>${e.sub?`<div class="meta">${esc(e.sub)}</div>`:''}</div></div>`}).join(''):'<p class="muted">Nothing yet.</p>'}</div>`}
 const RA={tkAdd,tkPlan,tkDone,tkDel,stableNote,present:()=>pvOpen(S.cid),pvClose,pvGo};
 document.addEventListener('keydown',e=>{const el=document.getElementById('present');if(el&&el.style.display==='block'){if(e.key==='Escape')pvClose();else if(e.key==='ArrowRight')pvGo({dataset:{d:1}});else if(e.key==='ArrowLeft')pvGo({dataset:{d:-1}})}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList?.contains('card'))e.target.click()});
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -2097,11 +2141,11 @@ function banner(){
 }
 
 function wardShell(){return `<div id="bn"></div>
-<div class="row" style="margin-bottom:6px"><div><div class="muted" id="today"></div><div class="title">Today's ward</div></div><span class="sp"></span>
-<button class="btn pr" data-a="newCase">+ New case</button><button class="btn ai" data-a="aiRound">✨ AI round</button><button class="btn wa" data-a="round">WhatsApp ward round</button></div>
+<div class="actbar"><button class="btn pr" data-a="newCase">+ Admit</button><button class="btn newb" data-a="flt" data-k="new" id="newb">🆕 New</button><button class="btn ai" data-a="aiRound">✨ AI Round</button><button class="btn wa" data-a="round">WA round</button></div>
+<div class="row" style="margin:4px 0 8px"><div class="title" style="font-size:22px">Today's ward</div><span class="sp"></span><span class="muted" id="today"></span></div>
 <div class="chips" id="units" style="margin-bottom:10px"></div><div id="oncall"></div><div id="kpend"></div>
 <div class="stats" id="stats"></div>
-<div class="row" style="margin-bottom:12px"><div class="chips" id="flt"></div><span class="sp"></span><input id="q" type="search" placeholder="Search name, bed, diagnosis" style="max-width:300px" aria-label="Search cases"></div>
+<div class="srow"><input id="q" type="search" placeholder="Search name, bed, dx…" aria-label="Search cases"><button class="btn" data-a="flt" data-k="all">Reset</button></div><div class="chips" id="flt" style="margin-bottom:12px"></div>
 <div id="list"></div>`}
 function wardFill(){
   $('#bn').innerHTML=banner();
@@ -2118,9 +2162,10 @@ function wardFill(){
   $('#stats').innerHTML=tile(act.length,'Active cases','all')+tile(noted+'/'+act.length,'Notes written today','todo',noted<act.length)+tile(wo,'Worsening','worse',wo)+tile(hr,'High risk','risk',hr)+tile(kp,'Pending consults','kons',kp);
   $('#oncall').innerHTML=oncallCard(T(),true);$('#kpend').innerHTML=pendingCard();
   const mid=myId(),q=S.q.toLowerCase();
-  const FF={all:act,mine:act.filter(c=>c.residentId===mid||c.staffId===mid),todo:act.filter(c=>c.lastNote?.date!==T()),worse:act.filter(c=>c.status==='worse'),risk:act.filter(c=>Object.values(c.risk||{}).includes('High')),kons:act.filter(c=>(c.consults||[]).some(k=>k.status==='pending')),nur:act.filter(c=>nurAlerts(c.id,c).length),dc:all.filter(c=>c.status==='discharged')};
-  const F=[['all','All active'],['mine','My cases'],['todo','Needs note'],['worse','Worsening'],['risk','High risk'],['kons','Consult pending'],['nur','Nursing alerts'],['dc','Discharged']];
+  const FF={all:act,mine:act.filter(c=>c.residentId===mid||c.staffId===mid),todo:act.filter(c=>c.lastNote?.date!==T()),worse:act.filter(c=>c.status==='worse'),risk:act.filter(c=>Object.values(c.risk||{}).includes('High')),kons:act.filter(c=>(c.consults||[]).some(k=>k.status==='pending')),nur:act.filter(c=>nurAlerts(c.id,c).length),dc:all.filter(c=>c.status==='discharged'),new:act.filter(c=>c.admitted===T())};
+  const F=[['all','All active'],['new','🆕 New'],['mine','My cases'],['todo','Pending round'],['worse','Worsening'],['risk','High risk'],['kons','Consult pending'],['nur','Nursing alerts'],['dc','Discharged']];
   $('#flt').innerHTML=F.map(([k,l])=>`<button class="chip ${S.filter===k?'on':''}" data-a="flt" data-k="${k}">${l} · ${FF[k].length}</button>`).join('');
+  const nb=$('#newb');if(nb){nb.innerHTML=`🆕 New${FF.new.length?` <span class="bdg">${FF.new.length}</span>`:''}`;nb.classList.toggle('lit',!!FF.new.length)}
   let L=FF[S.filter]||act;
   if(q)L=L.filter(c=>[c.name,c.bed,c.dx,c.fileNo].join(' ').toLowerCase().includes(q));
   L.sort((a,b)=>(SORDER[a.status]??9)-(SORDER[b.status]??9)||String(a.bed).localeCompare(String(b.bed),undefined,{numeric:true}));
@@ -2129,17 +2174,19 @@ function wardFill(){
   $('#list').innerHTML='<div class="grid">'+L.map(c=>{
     const day=c.admitted?dd(c.admitted,T())+1:'';const ln=c.lastNote;
     const meds=(c.meds||[]).filter(m=>m.active);
-    return `<button class="card ${c.status==='worse'?'worse':''}" data-a="go" data-h="case-${esc(c.id)}">
-<div class="row"><span class="meta">${c.unit?esc(c.unit)+' · ':''}Bed ${esc(c.bed||'–')}${day?' · Day '+day:''}</span><span class="sp"></span>${stChip(c.status)}</div>
-<h3>${esc(c.name)} <span class="meta">${esc(c.age||'')}${esc((c.sex||'')[0]||'')}</span></h3>
-<div class="meta">${esc(c.dx||'')}</div>
-<div>${c.admitted===T()&&c.status!=='discharged'?'<span class="tag tnew">🆕 New</span>':''}${riskTags(c.risk)}${pendT(c).length&&c.status!=='discharged'?`<span class="tag tord">⏳ ${pendT(c).length} order${pendT(c).length>1?'s':''}${pendT(c).some(t=>t.w==='now')?' · urgent':''}</span>`:''}${c.hxNeed&&hxDone(c)<HX.length?`<span class="tag" style="background:var(--acs);color:var(--ac)">📝 History ${hxDone(c)}/${HX.length}</span>`:''}</div>
+    const crit=c.status!=='discharged'&&(c.status==='worse'||Object.values(c.risk||{}).includes('High'));const pend=c.status!=='discharged'&&ln?.date!==T();
+    const al=c.status==='discharged'?[]:nurAlerts(c.id,c);const kp=(c.consults||[]).filter(k=>k.status==='pending');const sc=(c.scores||[]).slice(-1)[0];
+    return `<div class="card ${crit?'crit':pend?'pend':''}" data-a="go" data-h="case-${esc(c.id)}" role="link" tabindex="0">
+<div class="ctop"><span class="bed">${c.unit?esc(c.unit)+' · ':''}Bed ${esc(c.bed||'–')}</span>${c.fileNo?`<span class="meta">#${esc(c.fileNo)}</span>`:''}${c.admitted===T()&&c.status!=='discharged'?'<span class="tag tnew">🆕 New</span>':''}${pend?'<span class="tag tpend">Pending round</span>':''}<span class="sp"></span>${stChip(c.status)}</div>
+<div class="meta">${esc(c.age||'')}${c.sex?esc(c.sex[0]):''}${day?' · Day '+day:''}${c.legal?' · '+esc(c.legal):''}</div>
+<h3>${esc(c.name)}</h3>
+<div class="cdx">${esc(c.dx||'No diagnosis yet')}</div>
+<div class="cchips">${riskTags(c.risk)}${sc?`<span class="tag tsc">${esc((SCALES.find(x=>x.id===sc.s)?.t||sc.s).split(' ')[0])} ${esc(sc.total)}</span>`:''}${pendT(c).length&&c.status!=='discharged'?`<span class="tag tord">⏳ ${pendT(c).length} order${pendT(c).length>1?'s':''}${pendT(c).some(t=>t.w==='now')?' · urgent':''}</span>`:''}${kp.length&&c.status!=='discharged'?`<span class="tag tord">🩺 ${esc(kp.map(k=>specEn(k.spec)).join(', '))}</span>`:''}${al.length?`<span class="tag">🩺 ${esc(al.join(' · '))}</span>`:''}${c.hxNeed&&hxDone(c)<HX.length?`<span class="tag tord">📝 History ${hxDone(c)}/${HX.length}</span>`:''}</div>
 <div class="sum">${esc(c.summary||'No summary yet')}</div>
-${meds.length?`<div class="meta">${esc(meds.map(m=>m.n+' '+doseTxt(m)+' '+m.f).join(' · '))}</div>`:''}
-${c.status==='discharged'?`<div class="ok">Discharged ${esc(fD(c.dischargedOn))}</div>`:ln?.date===T()?`<div class="ok">✓ Today's note by ${esc(dname(ln.by)||'—')}</div>`:`<div class="warn">No note today${ln?.date?' · last '+esc(fD(ln.date)):''}</div>`}
-${(()=>{const al=c.status==='discharged'?[]:nurAlerts(c.id,c);return al.length?`<div class="nalc">🩺 Nursing: ${esc(al.join(' · '))}</div>`:''})()}
-${(c.consults||[]).some(k=>k.status==='pending')&&c.status!=='discharged'?`<div class="warn">⏳ Consult pending: ${esc((c.consults||[]).filter(k=>k.status==='pending').map(k=>specEn(k.spec)).join(', '))}</div>`:''}
-<div class="meta">${esc(dname(c.residentId)||'No resident')}${c.staffId?' · Sup. '+esc(dname(c.staffId)):''}</div></button>`}).join('')+'</div>';
+${meds.length?`<div class="meta">💊 ${esc(meds.map(m=>m.n+' '+doseTxt(m)+' '+m.f).join(' · '))}</div>`:''}
+${c.status==='discharged'?`<div class="ok">Discharged ${esc(fD(c.dischargedOn))}</div>`:ln?.date===T()?`<div class="meta">✓ Today's note by ${esc(dname(ln.by)||'—')}</div>`:''}
+<div class="meta">${esc(dname(c.residentId)||'No resident')}${c.staffId?' · Sup. '+esc(dname(c.staffId)):''}</div>
+<div class="cact"><button class="btn dk" data-a="go" data-h="case-${esc(c.id)}">Chart</button>${c.status!=='discharged'?`<button class="btn pr" data-a="cRound" data-k="${esc(c.id)}">+ Round</button>`:''}<button class="btn ai2" data-a="cPresent" data-k="${esc(c.id)}">🎓 Present</button><a class="btn wa" href="${esc(waUrl('',caseText(c,(D().notes[c.id]||{})[T()])))}" target="_blank" rel="noopener">WA</a></div></div>`}).join('')+'</div>';
 }
 
 function caseShell(){return `<div id="bn"></div><div id="cv"></div>`}
@@ -2164,11 +2211,11 @@ function caseFill(){
 <div class="big">${esc(c.summary||'No current summary yet. Write today\'s note to set one.')}</div>
 <div>${riskTags(c.risk)}</div>
 <div class="meta" style="margin-top:6px">${c.summaryAt?'Updated '+esc(fT(c.summaryAt))+(c.summaryBy?' by '+esc(dname(c.summaryBy)):''):''}</div>
-<div class="row" style="margin-top:12px"><button class="btn pr" data-a="note" data-d="${T()}">${tn?'Edit today\'s note':'Write today\'s note'}</button>
+<div class="row" style="margin-top:12px"><button class="btn pr" data-a="note" data-d="${T()}">${tn?'✎ Edit today\'s round note':'+ Log today\'s round'}</button>
 ${sup?.phone?`<a class="btn wa" href="${esc(waUrl(sup.phone,txt))}" target="_blank" rel="noopener">WhatsApp ${esc(sup.name)}</a>`:''}
 ${res?.phone&&res.id!==(myId())?`<a class="btn wa" href="${esc(waUrl(res.phone,txt))}" target="_blank" rel="noopener">WhatsApp ${esc(res.name)}</a>`:''}
 <a class="btn wa" href="${esc(waUrl('',txt))}" target="_blank" rel="noopener">Share to a group</a>
-<button class="btn" data-a="present">🎓 Present</button>${!tn&&ns.some(x=>x.date<T())&&c.status!=='discharged'?'<button class="btn" data-a="stableNote">⚡ No change since last note</button>':''}<button class="btn" data-a="copy" data-t="case">Copy</button><button class="btn" data-a="editCase">Edit case</button>${hxDone(c)<HX.length?`<button class="btn" data-a="hxOpen" data-s="${Math.max(0,HX.findIndex(s=>!s.f.some(([k])=>(c.hist||{})[k])))}">📝 Admission history ${hxDone(c)}/${HX.length}</button>`:''}</div></div>
+<button class="btn ai" data-a="present">🎓 Present</button>${!tn&&ns.some(x=>x.date<T())&&c.status!=='discharged'?'<button class="btn" data-a="stableNote">⚡ No change since last note</button>':''}<button class="btn" data-a="copy" data-t="case">Copy</button><button class="btn" data-a="editCase">Edit case</button>${hxDone(c)<HX.length?`<button class="btn" data-a="hxOpen" data-s="${Math.max(0,HX.findIndex(s=>!s.f.some(([k])=>(c.hist||{})[k])))}">📝 Admission history ${hxDone(c)}/${HX.length}</button>`:''}</div></div>
 `;
   const kpn=(c.consults||[]).filter(k=>k.status==='pending').length;
   const TABS=[['notes','Notes · '+ns.length],['tasks','Orders'+(pendT(c).length?' · '+pendT(c).length+' ⏳':'')],['meds','Meds · '+act.length],['kons','Consults'+(kpn?' · '+kpn+' ⏳':'')],['scores','Scores'+((c.scores||[]).length?' · '+(c.scores||[]).length:'')],['nur','Nursing'+(nurAlerts(id,c).length?' · 🔴'+nurAlerts(id,c).length:'')],['hx','History'+(hxDone(c)?' · '+hxDone(c)+'/'+HX.length:'')],['cds','Guide (CDS)'],['tl','Timeline'],['profile','Profile']];
@@ -2530,6 +2577,7 @@ const A={
   demoOff:()=>{S.demo=null;S.shell='';route()},
 };
 Object.assign(A,NA,VA,PA,HA,RA);
+Object.assign(A,{cRound:b=>{const id=b.dataset.k;if(S.cid!==id){location.hash='case-'+id;setTimeout(()=>{S.cid=id;noteForm(T())},350)}else noteForm(T())},cPresent:b=>{if(typeof watchNotes==='function')watchNotes(b.dataset.k);pvOpen(b.dataset.k)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='bg'&&e.target!==b)return;const f=A[b.dataset.a];if(f){if(b.tagName!=='A'||b.dataset.a==='go')e.preventDefault();f(b,e)}});
 addEventListener('hashchange',route);
 
