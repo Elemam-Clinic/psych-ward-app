@@ -128,6 +128,10 @@ tr.off td{color:var(--mu)}
 .vm-f{padding-inline-end:48px!important}
 #view::after{content:'';display:block;height:70px}
 #qadd{position:fixed;z-index:40;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;border:0;border-radius:28px;padding:12px 18px;min-height:52px;font-size:16px;color:#fff;background:linear-gradient(120deg,var(--hd),#6e5aa8);box-shadow:0 6px 20px #4a3f6655;cursor:pointer}#qadd span{font-size:20px}
+/*answered markers*/
+label.fok::before{content:'✓ ';color:var(--gr)}label.fmiss::after{content:'  · not answered';font-size:12px;font-weight:700;color:light-dark(#b7791f,#e0a84a)}
+.note dt.nrt{color:light-dark(#b7791f,#e0a84a)}.note dd.nr{color:light-dark(#b7791f,#e0a84a);font-size:14px;font-weight:700}
+.sec.secmiss{color:light-dark(#b7791f,#e0a84a);border-inline-start-color:light-dark(#e0a84a,#b7791f)}
 /* clear hierarchy: headings & key labels bold and coloured, details regular */
 h2{font-weight:800}
 label{font-size:16px;font-weight:800;color:light-dark(#4a3f66,#cdbff2);margin-top:4px}
@@ -1770,7 +1774,7 @@ function pkItems(id,s){const all=(PICK[id]||[]).flatMap(g=>g[2]);let t=String(s|
   pkSplit(t).forEach(v=>{const c=v.replace(/\u0000+/g,'').trim();if(c)out.push({i:t.indexOf(v),v:c})});return out.sort((a,b)=>a.i-b.i).map(x=>x.v)}
 function pkHas(id,term){return pkItems(id,v(id)).some(x=>x.toLowerCase()===term.toLowerCase())}
 function pkH(id){return `<div class="pk" data-f="${id}">${PICK[id].map(([l,x,ts],g)=>`<div class="pkg">${l?`<span class="pkl">${esc(l)}</span>`:''}${ts.map(t=>`<button type="button" class="pkc" data-a="pk" data-f="${id}" data-g="${g}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>`).join('')}</div>`}
-function pkSync(id){const box=document.querySelector(`.pk[data-f="${id}"]`);if(!box)return;const f=document.getElementById(id);if(f&&f.tagName==='TEXTAREA'){f.style.height='auto';f.style.height=Math.max(46,f.scrollHeight+2)+'px'}const have=new Set(pkItems(id,v(id)).map(x=>x.toLowerCase()));box.querySelectorAll('.pkc').forEach(b=>b.classList.toggle('on',have.has(b.dataset.t.toLowerCase())))}
+function pkSync(id){const box=document.querySelector(`.pk[data-f="${id}"]`);if(!box)return;const f=document.getElementById(id);const lb=document.querySelector(`label[for="${id}"]`);if(lb&&f){const ok=!!f.value.trim();lb.classList.toggle('fok',ok);lb.classList.toggle('fmiss',!ok)}if(f&&f.tagName==='TEXTAREA'){f.style.height='auto';f.style.height=Math.max(46,f.scrollHeight+2)+'px'}const have=new Set(pkItems(id,v(id)).map(x=>x.toLowerCase()));box.querySelectorAll('.pkc').forEach(b=>b.classList.toggle('on',have.has(b.dataset.t.toLowerCase())))}
 function pkMount(){Object.keys(PICK).forEach(id=>{const f=document.getElementById(id);if(!f||document.querySelector(`.pk[data-f="${id}"]`))return;f.insertAdjacentHTML('afterend',pkH(id));pkSync(id)})}
 function pkToggle(b){const id=b.dataset.f,t=b.dataset.t,f=document.getElementById(id);const grp=PICK[id][+b.dataset.g];let it=pkItems(id,f.value);const lo=t.toLowerCase();
   if(it.some(x=>x.toLowerCase()===lo))it=it.filter(x=>x.toLowerCase()!==lo);
@@ -1850,7 +1854,7 @@ async function saveHx(b){const cid=S.hxc,c=D().cases[cid];if(!c)return closeModa
   hxForm(cid,Math.max(0,Math.min(HX.length-1,+go)))}
 function hxPanel(id,c){const h=c.hist||{},n=hxDone(c);
   return `<div class="panel"><div class="row"><h2 style="margin:0">Admission history</h2><span class="sp"></span><span class="muted">${n}/${HX.length} sections</span><button class="btn pr sm" data-a="hxOpen" data-s="${Math.max(0,HX.findIndex(s=>!s.f.some(([k])=>h[k])))}">${n?'Edit / continue':'Start'}</button></div>
-${n?HX.filter(s=>s.f.some(([k])=>h[k])).map(s=>`<div class="sec">${esc(s.t)}</div><div class="note"><dl>${s.f.filter(([k])=>h[k]).map(([k,l])=>`<dt>${esc(l)}</dt><dd>${esc(h[k])}</dd>`).join('')}</dl></div>`).join('')+(c.histAt?`<p class="meta">Last updated ${esc(fT(c.histAt))}${c.histBy?' by '+esc(dname(c.histBy)):''}</p>`:''):'<p class="muted">No admission history yet. Tap Start: it goes step by step and is mostly tapping.</p>'}</div>`}
+${n?HX.map((s,i)=>{const any=s.f.some(([k])=>h[k]);return `<div class="sec ${any?'':'secmiss'}">${i+1}. ${esc(s.t)}${any?'':' · ⚠ not done'}</div>`+(any?`<div class="note"><dl>${s.f.map(([k,l])=>h[k]?`<dt>${esc(l)}</dt><dd>${esc(h[k])}</dd>`:`<dt class="nrt">${esc(l)}</dt><dd class="nr">⚠ Not answered · ما اتسألش</dd>`).join('')}</dl></div>`:`<button class="btn sm" data-a="hxOpen" data-s="${i}">Fill this section</button>`)}).join('')+(c.histAt?`<p class="meta">Last updated ${esc(fT(c.histAt))}${c.histBy?' by '+esc(dname(c.histBy)):''}</p>`:''):'<p class="muted">No admission history yet. Tap Start: it goes step by step and is mostly tapping.</p>'}</div>`}
 const HA={saveHx,hxOpen:b=>hxForm(S.cid,+(b.dataset.s||0)),hxNormal:()=>{pkSet(Object.fromEntries(Object.entries(HX_MSE).map(([h,n])=>[h,MSE_NORMAL[n]])));toast('Normal MSE filled — edit what differs')}};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2114,12 +2118,13 @@ ${n?noteView(n,ml):`<div class="empty"><p>No note for ${esc(fDW(sel))}.</p><butt
 ${isAdmin()?'<div class="row" style="margin-top:12px"><button class="btn sm" data-a="delCase">Delete case</button></div>':''}</div>`};
   $('#cv').innerHTML=heroH+`<div class="ctabs" role="tablist">${TABS.map(([k,l])=>`<button role="tab" class="${tab===k?'on':''}" data-a="ctab" data-k="${k}">${esc(l)}</button>`).join('')}</div>`+(P[tab]||P.notes);
 }
+const NOTE_REQ=['Appearance & behaviour','Speech','Mood / affect','Thought','Perception','Cognition','Insight / judgement','Risk','Plan'];
 function noteView(n,ml){
   const m=n.mse||{},r=n.risk||{};
-  const rows=[['Overnight / nursing',n.overnight],['Subjective',n.subjective],['Appearance & behaviour',m.app],['Speech',m.speech],['Mood / affect',m.mood],['Thought',m.thought],['Perception',m.perc],['Cognition',m.cog],['Insight / judgement',m.insight],['Adherence',n.adherence],['Side effects',[...(n.se||[]),n.seOther].filter(Boolean).join(', ')],['Risk',[['Suicide',r.suicide],['Violence',r.violence],['Absconding',r.abscond]].filter(x=>x[1]).map(x=>x[0]+': '+x[1]).join(' · ')],['Vitals / labs',n.vitals],['Impression',n.impression],['Plan',n.plan]].filter(x=>x[1]);
+  const rows=[['Overnight / nursing',n.overnight],['Subjective',n.subjective],['Appearance & behaviour',m.app],['Speech',m.speech],['Mood / affect',m.mood],['Thought',m.thought],['Perception',m.perc],['Cognition',m.cog],['Insight / judgement',m.insight],['Adherence',n.adherence],['Side effects',[...(n.se||[]),n.seOther].filter(Boolean).join(', ')],['Risk',[['Suicide',r.suicide],['Violence',r.violence],['Absconding',r.abscond]].filter(x=>x[1]).map(x=>x[0]+': '+x[1]).join(' · ')],['Vitals / labs',n.vitals],['Impression',n.impression],['Plan',n.plan]].filter(x=>x[1]||NOTE_REQ.includes(x[0]));
   return `<div class="note"><div class="row" style="margin-bottom:8px"><b>${esc(fDW(n.date))}</b>${stChip(n.status)}<span class="meta">by ${esc(dname(n.by)||'—')}${n.updatedAt?' · '+esc(fT(n.updatedAt)):''}</span><span class="sp"></span><button class="btn sm" data-a="note" data-d="${esc(n.date)}">Edit</button><a class="btn sm wa" href="${esc(waUrl('',caseText(D().cases[S.cid]||{},n)+'\n\n_'+fDW(n.date)+'_'))}" target="_blank" rel="noopener">WhatsApp</a></div>
 ${n.summary?`<p style="font-size:17px;font-weight:600;margin:4px 0 12px;white-space:pre-wrap">${esc(n.summary)}</p>`:''}
-<dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+<dl>${rows.map(([k,v])=>v?`<dt>${k}</dt><dd>${esc(v)}</dd>`:`<dt class="nrt">${k}</dt><dd class="nr">⚠ Not recorded · ما اتسجلش</dd>`).join('')}</dl>
 ${ml.length?`<div class="sec">Medication changes this day</div>${ml.map(x=>`<div>${esc(x.t)} <span class="muted">— ${esc(dname(x.by)||'')}</span></div>`).join('')}`:''}
 <div class="sec">Staff comments</div>${(n.comments||[]).map(x=>`<div class="cm"><div>${esc(x.t)}</div><div class="muted">${esc(dname(x.by)||'—')} · ${esc(fT(x.at))}</div></div>`).join('')||'<p class="muted">None yet.</p>'}
 <button class="btn sm" data-a="comment" data-d="${esc(n.date)}">+ Add comment</button></div>`;
