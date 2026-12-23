@@ -1696,6 +1696,8 @@ function qaOpen(){const c=S.view==='case'&&S.cid?D().cases[S.cid]:null;aiReset()
   const g=$('#aiGo');g.dataset.a='qGo';S.qaCase=c?S.cid:null;
   if(SR&&LS.get('pw.qamic',true))aiMic()}
 async function qaNew(){aiStop();const t=v('ai-t'),im=AI.imgs.slice();caseForm();const ta=$('#ai-t');if(ta)ta.value=t;AI.imgs=im;const el=$('#aiImgs');if(el&&im.length)el.textContent=im.length+' photo'+(im.length>1?'s':'')+' attached';if(t||im.length)aiIntake()}
+/* keyboard dictation too (e.g. iPhone keyboard mic): fix Arabic-letter English terms when leaving a field */
+document.addEventListener('focusout',e=>{const f=e.target;if(!f||!(f.tagName==='TEXTAREA'||(f.tagName==='INPUT'&&['text','search'].includes(f.type)))||/^a-/.test(f.id)||f.closest('#lock')||!/[\u0621-\u064A]/.test(f.value))return;const n=medNorm(f.value);if(n!==f.value){f.value=n;f.dispatchEvent(new Event('input',{bubbles:true}));f.dispatchEvent(new Event('change',{bubbles:true}))}},true);
 const VA={qAdd:qaOpen,qGo:()=>aiBatch(null,S.qaCase),qNew:qaNew};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
