@@ -545,6 +545,7 @@ const SEFX=[
 function glFor(c){const age=+c.age||0;const dx=[c.dx,c.comorb].join(' ').replace(/\b(without|no|non)[\s-]*(psychotic|psychosis)(\s+(symptoms|features))?/gi,' ');if(!dx.trim())return [];
   let L=GL.filter(g=>g.dx.test(dx));const has=id=>L.some(g=>g.id===id);
   if(/bipolar|6A6|F31/i.test(dx))L=L.filter(g=>g.id!=='mdd'&&g.id!=='cdep');
+  if(/bipolar|depress|manic|6A6|6A7|postpartum/i.test(dx)&&!/schizo|6A2[0-4]|delusional disorder|transient psychotic/i.test(dx))L=L.filter(g=>g.id!=='scz');
   if(age&&age<18){if(has('cpsy'))L=L.filter(g=>!['scz','mania','bpd','bpm'].includes(g.id));if(has('cdep'))L=L.filter(g=>g.id!=='mdd')}
   else L=L.filter(g=>g.age!=='child'||g.id==='adhd'||g.id==='asd');
   return L}
@@ -1705,6 +1706,19 @@ const VA={qAdd:qaOpen,qGo:()=>aiBatch(null,S.qaCase),qNew:qaNew};
 /* ---------- Tap-to-write: structured descriptor chips under note fields (text stays editable) ---------- */
 // group: [label, exclusive?, [terms]]  — tapping a term adds/removes it in the field; exclusive groups keep one term.
 const PICK={
+ 'c-dx':[['Psychotic',0,['Schizophrenia (6A20)','Schizophrenia, first episode (6A20.0)','Schizoaffective disorder (6A21)','Acute and transient psychotic disorder (6A23)','Delusional disorder (6A24)','Substance-induced psychotic disorder','Postpartum psychosis']],
+   ['Mood',0,['Bipolar I disorder, current episode manic with psychotic symptoms (6A60.1)','Bipolar I disorder, current episode manic without psychotic symptoms (6A60.0)','Bipolar I disorder, current episode depressive (6A60.4)','Bipolar disorder, mixed episode','Recurrent depressive disorder, severe with psychotic symptoms (6A71.4)','Recurrent depressive disorder, severe without psychotic symptoms (6A71.3)','Single episode depressive disorder, severe (6A70.3)']],
+   ['Substance / organic',0,['Opioid dependence (6C43.2)','Opioid withdrawal (6C43.4)','Cannabis dependence (6C41.2)','Alcohol dependence (6C40.2)','Alcohol withdrawal (6C40.4)','Stimulant dependence','Delirium (6D70)','Dementia']],
+   ['Other',0,['OCD (6B20)','PTSD (6B40)','Borderline personality disorder (6D11.5)','Catatonia (6A40)','Intellectual disability','Autism spectrum disorder','ADHD']]],
+ 'c-com':[['',0,['No medical comorbidities','Cannabis use','Tramadol use','Alcohol use','Smoker','Hypertension','Diabetes','Hypothyroidism','Epilepsy','HCV','Obesity','Intellectual disability','Pregnancy']]],
+ 'c-all':[['',0,['No known drug allergies','Penicillin','Sulfa','NSAIDs','Acute dystonia with haloperidol']]],
+ 'c-hx':[['Complaint',0,['Aggression','Agitation','Talking to self','Suspiciousness','Bizarre behaviour','Sleep disturbance','Refusing food','Social withdrawal','Low mood','Excessive talk & spending','Suicidal attempt','Self-harm','Substance use','Confusion','Medication non-adherence']],
+   ['Onset',1,['Acute onset','Subacute onset','Insidious onset']],['Course',1,['Continuous course','Episodic course','Progressive course','Fluctuating course']],
+   ['Duration',1,['Duration: days','Duration: < 1 month','Duration: 1–6 months','Duration: > 6 months','Duration: years']],
+   ['Precipitant',0,['Stopped medication','After substance use','Stressful life event','Postpartum','Physical illness','No clear precipitant']],
+   ['Past history',0,['First episode','Previous admissions','Previous ECT','Good response to previous treatment','History of non-adherence','Treatment-resistant']],
+   ['Family history',0,['Negative family history','Family history of psychosis','Family history of mood disorder','Family history of substance use','Family history of suicide']],
+   ['Social / forensic',0,['Single','Married','Divorced','Student','Working','Unemployed','Lives with family','Forensic history']]],
  'n-ov':[['Sleep',1,['Slept well','Slept fairly','Poor sleep','Did not sleep']],['Intake',1,['Ate well','Fair intake','Poor intake','Refused food']],
    ['Night',0,['Calm night','No PRN','PRN given','Agitated at night','Physical restraint','Seclusion','No incidents','Aggressive incident','Self-harm incident','Absconding attempt','Refused medication']]],
  'n-sub':[['',0,['Feels better','Feels the same','Feels worse','Denies complaints','Wants discharge','Complains of side effects','Sleep improved','Still hears voices','Denies hearing voices','Denies suicidal ideation','Expresses suicidal ideation','Denies being ill']]],
@@ -2191,13 +2205,13 @@ function caseForm(id){
   if(!id)aiReset();
   modal(`<h2>${id?'Edit case':'New case'}</h2><p class="muted" style="margin-top:-6px">Tip: initials + hospital file number keeps WhatsApp shares safer.</p>${id?'':aiBox('intake')}
 <div class="fg">${inp('c-name','Patient name / initials',c.name,'text',1)}${inp('c-file','File no.',c.fileNo)}${inp('c-bed','Bed',c.bed)}${sel('c-unit','Unit · القسم',opt([['','—']].concat(unitList()),c.unit||(S.unit&&S.unit!=='all'?S.unit:'')))}${inp('c-age','Age',c.age,'number')}${sel('c-sex','Sex',opt([['','—'],'Male','Female'],c.sex))}${inp('c-adm','Admission date',c.admitted,'date')}${sel('c-legal','Admission type',opt([['','—'],'Voluntary','Involuntary (MHA)','Emergency / observation','Court / forensic referral'],c.legal))}
-${inp('c-dx','Working diagnosis (ICD-11 / DSM-5-TR)',c.dx,'text',1)}<div class="w" id="cfgl"></div>${inp('c-com','Comorbidities',c.comorb,'text',1)}${inp('c-all','Allergies',c.allergies,'text',1)}${ta('c-hx','Current symptoms / presentation · الأعراض الحالية',c.hx)}
+${ta('c-dx','Working diagnosis (ICD-11 / DSM-5-TR) · tap or type',c.dx)}<div class="w" id="cfgl"></div>${ta('c-com','Comorbidities',c.comorb)}${ta('c-all','Allergies',c.allergies)}${ta('c-hx','Current symptoms / presentation · الأعراض الحالية',c.hx)}
 <div class="w"><label>Current medications · الأدوية الحالية</label><div id="cfm"></div><button class="btn sm pr" data-a="cfAdd" style="margin-top:8px">+ Add drug</button><div id="cfpk"></div></div>
 ${sel('c-res','Resident',docOpts('resident',c.residentId))}${sel('c-sup','Supervisor (staff)',docOpts('staff',c.staffId))}${sel('c-st','Status',opt(Object.entries(STATUS),c.status))}
 ${sel('c-rs','Suicide risk',opt(RISK,r.suicide||'None'))}${sel('c-rv','Violence risk',opt(RISK,r.violence||'None'))}${sel('c-ra','Absconding risk',opt(RISK,r.abscond||'None'))}
 ${ta('c-sum','Current summary (shown first)',c.summary,'e.g. Calmer, sleeping 6 h, still hallucinating at night; plan ↑ olanzapine')}</div>
 <div class="row"><button class="btn pr" data-a="saveCase" data-id="${esc(id||'')}">Save case</button><button class="btn" data-a="close">Cancel</button></div>`,'case-'+(id||'new'));
-  S.cf={meds:(c.meds||[]).filter(m=>m.active).map(m=>({...m}))};cfDraw();cfGlDraw();
+  S.cf={meds:(c.meds||[]).filter(m=>m.active).map(m=>({...m}))};cfDraw();cfGlDraw();pkMount();
 }
 function cfDraw(){const L=S.cf?.meds||[];const el=$('#cfm');if(!el)return;
   el.innerHTML=L.length?`<table class="stack"><thead><tr><th>Drug</th><th>Dose</th><th>Frequency</th><th>Duration</th><th></th></tr></thead><tbody>${L.map(m=>`<tr><td><b>${esc(m.n)}</b>${m.pre?' <span class="tag" style="border-color:var(--pri);color:var(--pri)">Before admission</span>':''}${m.note?`<div class="muted">${esc(m.note)}</div>`:''}</td><td>${esc(doseTxt(m))}${m.r&&m.r!=='PO'?' · '+esc(m.r):''}</td><td>${esc(m.f)}</td><td>${esc(DURATIONS.find(d=>d[0]===m.dur)?.[1]||'')}</td><td><div class="row"><button class="btn sm" data-a="cfChg" data-m="${esc(m.id)}">Change</button><button class="btn sm" data-a="cfRm" data-m="${esc(m.id)}">Remove</button></div></td></tr>`).join('')}</tbody></table>`:'<p class="muted" style="margin:4px 0">No medications added.</p>'}
