@@ -115,6 +115,9 @@ tr.off td{color:var(--mu)}
 #lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto}.lk-in{width:min(340px,100%);text-align:center}.lk-logo{width:92px;height:92px;border-radius:50%;background:#fdf9f5 padding-box,conic-gradient(from 200deg,#efb48f,#e9a0b0,#b9a0d6,#8fb3da,#a9d0c8,#efb48f) border-box;border:4px solid transparent;box-shadow:0 6px 22px #9a86c633}.lk-name{font-weight:700;margin:8px 0 14px;color:var(--mu)}.lk-t{font-size:20px;font-weight:700}.lk-t small{display:block;font-size:14px;font-weight:400;color:var(--mu);margin-top:2px}.lk-p{font-size:14px;margin:8px 0 0}.lk-dots{display:flex;gap:14px;justify-content:center;margin:20px 0 6px}.lk-dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--pri)}.lk-dots i.on{background:var(--pri)}.lk-dots.bad i{border-color:var(--ac)}.lk-msg{min-height:22px;color:var(--ac);font-size:14px;margin-bottom:8px}.lk-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;justify-items:center}.lk-pad button{width:72px;height:72px;border-radius:50%;border:1px solid var(--ln);background:var(--pn);color:var(--ink);font-size:26px;font-weight:600;cursor:pointer}.lk-pad button:disabled{opacity:.4}.lk-pad .lk-txt{border:0;background:none;font-size:16px;color:var(--mu)}.lk-pad .lk-bio{font-size:24px;line-height:1}.lk-bio small{display:block;font-size:10px;color:var(--mu)}.lk-face{width:100%;min-height:60px;font-size:18px;flex-direction:column;gap:0;margin:16px 0 4px}.lk-face small{font-size:13px;font-weight:400;opacity:.9}.lk-forgot{margin-top:18px;background:none;border:0;color:var(--mu);text-decoration:underline;font-size:14px;cursor:pointer;min-height:44px}
 .aibox{border:1px solid light-dark(#d9cfe9,#3a3352);background:light-dark(#f1ecf7,#221e30);border-radius:12px;padding:12px;margin:8px 0 14px}.btn.ai{background:light-dark(#6e5aa8,#5a4a90);color:#fff;border-color:light-dark(#6e5aa8,#5a4a90)}.btn.rec{background:#dc2626!important;color:#fff!important}
 .wc-ring{background:#fdf9f5 padding-box,conic-gradient(from 200deg,#efb48f,#e9a0b0,#b9a0d6,#8fb3da,#a9d0c8,#efb48f) border-box;border:5px solid transparent;box-shadow:0 8px 28px #9a86c633!important}
+.mdbar{position:sticky;top:0;height:0;z-index:4;display:flex;justify-content:flex-end}.mdx{width:42px;height:42px;min-height:42px;border-radius:50%;border:1px solid var(--ln);background:var(--pn);color:var(--ink);font-size:18px;padding:0;margin:-8px -8px 0 0;box-shadow:0 2px 10px #0003;cursor:pointer}
+.md>h2:first-of-type{padding-inline-end:44px}
+.mdq{position:fixed;inset:0;z-index:30;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px}.mdq-in{background:var(--pn);border-radius:14px;padding:18px;max-width:420px;width:100%;box-shadow:0 10px 40px #0005}
 .pk{margin:6px 0 2px}.pkg{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:6px}.pkl{font-size:12px;color:var(--mu);font-weight:600;min-width:74px}
 .pkc{border:1px solid var(--ln);background:var(--pn);color:var(--ink);border-radius:99px;padding:3px 10px;min-height:30px;font-size:13px;cursor:pointer}.pkc.on{background:var(--pri);border-color:var(--pri);color:#fff}
 #n-app,#n-sp,#n-mood,#n-th,#n-pe,#n-cog,#n-ins{min-height:46px}
@@ -2166,11 +2169,14 @@ function route(){
 }
 
 /* ---------- modals ---------- */
-function modal(html,key){ $('#modal').innerHTML=`<div class="ov" data-a="bg"><div class="md" role="dialog" aria-modal="true">${html}</div></div>`;S.mkey=key||null;
-  if(key){const dr=LS.get('pw.draft.'+key,null);if(dr)Object.entries(dr).forEach(([i,v])=>{const e=document.getElementById(i);if(!e)return;if(e.type==='checkbox')e.checked=v;else e.value=v});}
+function modal(html,key){ $('#modal').innerHTML=`<div class="ov" data-a="bg"><div class="md" role="dialog" aria-modal="true"><div class="mdbar"><button type="button" class="mdx" data-a="mdExit" aria-label="Close · خروج">✕</button></div>${html}</div></div>`;S.mkey=key||null;S.mdirty=false;
+  if(key){const dr=LS.get('pw.draft.'+key,null);if(dr)S.mdirty=true;if(dr)Object.entries(dr).forEach(([i,v])=>{const e=document.getElementById(i);if(!e)return;if(e.type==='checkbox')e.checked=v;else e.value=v});}
   $('#modal').querySelector('input:not([type=checkbox]),select,textarea')?.focus({preventScroll:true});
 }
-function closeModal(){if(typeof aiStop==='function')aiStop();$('#modal').innerHTML='';S.mkey=null}
+function closeModal(){if(typeof aiStop==='function')aiStop();$('#modal').innerHTML='';S.mkey=null;S.mdirty=false}
+const mdSaveBtn=()=>{const m=$('#modal');if(!m)return null;return [...m.querySelectorAll('button[data-a^="save"],button.btn.pr[data-a]')].filter(b=>!/^(ai|q|cfAdd|pk)/.test(b.dataset.a)&&!b.closest('.aibox')).pop()||null};
+function mdExit(){if(!$('#modal').innerHTML)return;if(!S.mdirty){closeModal();return}const sv=mdSaveBtn();if($('#modal .mdq'))return;
+  $('#modal .md').insertAdjacentHTML('beforeend',`<div class="mdq" role="alertdialog" aria-label="Unsaved changes"><div class="mdq-in"><b>Leave this page? · تخرج؟</b><p class="muted" style="margin:6px 0 12px">You have unsaved changes · في تعديلات لسه ما اتحفظتش</p><div class="row" style="flex-wrap:wrap;gap:8px">${sv?'<button class="btn pr" data-a="mdqSave">💾 Save & exit · حفظ وخروج</button>':''}<button class="btn" data-a="mdqDrop" style="color:var(--ac)">Exit without saving · خروج من غير حفظ</button><button class="btn" data-a="mdqStay">Keep editing · كمّل</button></div></div></div>`)}
 const pkTot=()=>{const el=$('#pk-tot');if(el){const t=dailyTxt({dose:v('pk-dose'),tabs:v('pk-t'),f:v('pk-f'),u:v('pk-u')});el.textContent=t?'Total daily dose'+t.replace(' = ',': '):''}};
 document.addEventListener('input',e=>{
   if(['pk-dose','pk-t','pk-u'].includes(e.target.id))pkTot();
@@ -2191,7 +2197,8 @@ document.addEventListener('change',e=>{
   if(e.target.id==='jump'&&e.target.value){S.sel[S.cid]=e.target.value;render()}
   if(e.target.id==='ini'){LS.set('pw.initials',e.target.checked);toast(e.target.checked?'WhatsApp shares initials only':'WhatsApp shares full names')}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').innerHTML)closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').innerHTML){if($('#modal .mdq'))$('#modal .mdq').remove();else mdExit()}});
+document.addEventListener('input',e=>{if(e.target.closest?.('#modal'))S.mdirty=true},true);document.addEventListener('change',e=>{if(e.target.closest?.('#modal'))S.mdirty=true},true);
 const v=id=>(document.getElementById(id)?.value??'').trim();
 const opt=(arr,sel)=>arr.map(x=>{const[val,l]=Array.isArray(x)?x:[x,x];return `<option value="${esc(val)}" ${String(val)===String(sel??'')?'selected':''}>${esc(l)}</option>`}).join('');
 const docOpts=(role,sel)=>opt([['','—']].concat(Object.entries(D().doctors).filter(([,d])=>d.role===role&&d.active!==false).map(([id,d])=>[id,d.name])),sel);
@@ -2321,7 +2328,7 @@ async function saveDrug(id){const n=v('g-n');if(!n)return toast('Name required')
 /* ---------- actions ---------- */
 const A={
   go:b=>{location.hash=b.dataset.h},
-  bg:(b,e)=>{if(e.target===b)closeModal()},close:closeModal,
+  bg:(b,e)=>{if(e.target===b)mdExit()},close:mdExit,mdExit,mdqStay:()=>$('#modal .mdq')?.remove(),mdqDrop:()=>{if(S.mkey)LS.del('pw.draft.'+S.mkey);closeModal()},mdqSave:()=>{$('#modal .mdq')?.remove();mdSaveBtn()?.click()},
   flt:b=>{S.filter=b.dataset.k;wardFill()},
   dcls:b=>{S.dc=b.dataset.k;drugsFill()},
   newCase:()=>caseForm(),editCase:()=>caseForm(S.cid),saveCase:b=>saveCase(b.dataset.id),
