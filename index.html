@@ -128,6 +128,16 @@ tr.off td{color:var(--mu)}
 .vm-f{padding-inline-end:48px!important}
 #view::after{content:'';display:block;height:70px}
 #qadd{position:fixed;z-index:40;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;border:0;border-radius:28px;padding:12px 18px;min-height:52px;font-size:16px;color:#fff;background:linear-gradient(120deg,var(--hd),#6e5aa8);box-shadow:0 6px 20px #4a3f6655;cursor:pointer}#qadd span{font-size:20px}
+/*round tools*/
+.cnav{display:flex;align-items:center;gap:8px}.cnav .btn{min-height:34px}
+.tag.tnew{border-color:var(--gr);color:var(--gr)}.tag.tord{border-color:light-dark(#b7791f,#e0a84a);color:light-dark(#b7791f,#e0a84a)}
+.tk{display:flex;align-items:flex-start;gap:8px;padding:10px 0;border-top:1px solid var(--ln)}.tk .tkc{display:flex;gap:10px;align-items:flex-start;flex:1;font-size:16px;color:var(--ink);font-weight:400;margin:0}.tk input{width:24px;min-height:24px;flex:none;margin-top:2px}
+.tk.done b{text-decoration:line-through;color:var(--mu)}.tk.urg b{color:var(--ac)}
+#present{position:fixed;inset:0;z-index:70;background:var(--bg);overflow-y:auto;padding:12px 16px 40px;display:none}
+.pv-top{position:sticky;top:-12px;display:flex;gap:8px;background:var(--bg);padding:8px 0;z-index:2}.pv-top .btn{min-height:44px;font-size:18px}
+.pv-h{background:var(--hd);color:#fff;border-radius:14px;padding:16px;margin:6px 0 14px}.pv-n{font-size:30px;font-weight:800}.pv-n span{font-size:18px;font-weight:500}.pv-m{opacity:.9;margin:4px 0}.pv-dx{font-size:19px;font-weight:700;margin:6px 0}
+dl.pv{display:grid;grid-template-columns:minmax(0,1fr);margin:0}dl.pv dt{font-size:15px;margin-top:10px}dl.pv dd{font-size:19px;line-height:1.45;white-space:pre-wrap;margin:0 0 4px;padding-bottom:8px;border-bottom:1px dashed var(--ln)}dl.pv dt.pv-sec{font-size:18px;border-inline-start:4px solid var(--lav);padding-inline-start:8px;margin-top:18px}
+.tl-d{font-weight:800;color:light-dark(#4a3f66,#cdbff2);margin:14px 0 4px;font-size:15px}.tl{display:flex;gap:10px;padding:6px 0 6px 4px;border-inline-start:2px solid var(--ln);margin-inline-start:8px;padding-inline-start:12px}.tl-i{width:22px;flex:none}
 /*answered markers*/
 label.fok::before{content:'✓ ';color:var(--gr)}label.fmiss::after{content:'  · not answered';font-size:12px;font-weight:700;color:light-dark(#b7791f,#e0a84a)}
 .note dt.nrt{color:light-dark(#b7791f,#e0a84a)}.note dd.nr{color:light-dark(#b7791f,#e0a84a);font-size:14px;font-weight:700}
@@ -1708,7 +1718,7 @@ addEventListener('scroll',()=>VM.f&&vmPos(),true);addEventListener('resize',()=>
 addEventListener('hashchange',vmHide);
 
 /* ✨ quick add: one button, speak or snap anything, confirm before saving */
-const qaOk=()=>!S.gate&&!isNurse()&&!$('#modal')?.innerHTML&&!document.getElementById('lock');
+const qaOk=()=>!S.gate&&!isNurse()&&!$('#modal')?.innerHTML&&!document.getElementById('lock')&&document.getElementById('present')?.style.display!=='block';
 function qaVis(){let b=document.getElementById('qadd');if(!b){b=document.createElement('button');b.id='qadd';b.type='button';b.dataset.a='qAdd';b.setAttribute('aria-label','Add by voice or photo');b.innerHTML='<span>🎤</span><b>Add</b>';document.body.appendChild(b)}b.style.display=qaOk()?'':'none'}
 new MutationObserver(()=>qaVis()).observe(document.body,{childList:true,subtree:false});
 setTimeout(()=>{const m=$('#modal');if(m)new MutationObserver(qaVis).observe(m,{childList:true});qaVis()},0);
@@ -1856,6 +1866,63 @@ function hxPanel(id,c){const h=c.hist||{},n=hxDone(c);
   return `<div class="panel"><div class="row"><h2 style="margin:0">Admission history</h2><span class="sp"></span><span class="muted">${n}/${HX.length} sections</span><button class="btn pr sm" data-a="hxOpen" data-s="${Math.max(0,HX.findIndex(s=>!s.f.some(([k])=>h[k])))}">${n?'Edit / continue':'Start'}</button></div>
 ${n?HX.map((s,i)=>{const any=s.f.some(([k])=>h[k]);return `<div class="sec ${any?'':'secmiss'}">${i+1}. ${esc(s.t)}${any?'':' · ⚠ not done'}</div>`+(any?`<div class="note"><dl>${s.f.map(([k,l])=>h[k]?`<dt>${esc(l)}</dt><dd>${esc(h[k])}</dd>`:`<dt class="nrt">${esc(l)}</dt><dd class="nr">⚠ Not answered · ما اتسألش</dd>`).join('')}</dl></div>`:`<button class="btn sm" data-a="hxOpen" data-s="${i}">Fill this section</button>`)}).join('')+(c.histAt?`<p class="meta">Last updated ${esc(fT(c.histAt))}${c.histBy?' by '+esc(dname(c.histBy)):''}</p>`:''):'<p class="muted">No admission history yet. Tap Start: it goes step by step and is mostly tapping.</p>'}</div>`}
 const HA={saveHx,hxOpen:b=>hxForm(S.cid,+(b.dataset.s||0)),hxNormal:()=>{pkSet(Object.fromEntries(Object.entries(HX_MSE).map(([h,n])=>[h,MSE_NORMAL[n]])));toast('Normal MSE filled — edit what differs')}};
+/* ---------- Ward-round tools: pending orders, present mode, prev/next, stable-note shortcut, timeline ---------- */
+const tasksOf=c=>c?.tasks||[];const pendT=c=>tasksOf(c).filter(t=>!t.done);
+const TK_WHEN=[['','Any time'],['now','Now / urgent'],['shift','This shift'],['today','Today'],['tmr','Tomorrow AM']];
+const TK_QUICK=['CBC','Lithium level','Valproate level','Clozapine CBC / ANC','ECG','RBS','LFT & KFT','Electrolytes','Urine drug screen','Vitals q4h','Weight & BMI','Collateral history from family','Family meeting','Senior review','Consult internal medicine','ECT work-up'];
+function wardOrder(){return Object.entries(D().cases).filter(([,c])=>c.status!=='discharged').sort((a,b)=>String(a[1].bed||'~').localeCompare(String(b[1].bed||'~'),undefined,{numeric:true})).map(([id])=>id)}
+function cLabel(id){const c=D().cases[id]||{};return c.bed?'Bed '+c.bed:(c.name||'')}
+function navH(id){const L=wardOrder(),i=L.indexOf(id);if(i<0||L.length<2)return '';const p=L[(i-1+L.length)%L.length],n=L[(i+1)%L.length];
+  return `<div class="cnav"><button class="btn sm" data-a="go" data-h="case-${esc(p)}">‹ ${esc(cLabel(p))}</button><span class="muted">${i+1} / ${L.length}</span><button class="btn sm" data-a="go" data-h="case-${esc(n)}">${esc(cLabel(n))} ›</button></div>`}
+function tkLine(t){const w=TK_WHEN.find(x=>x[0]===t.w);return `<div class="tk ${t.done?'done':''} ${t.w==='now'&&!t.done?'urg':''}"><label class="tkc"><input type="checkbox" data-a="tkDone" data-k="${esc(t.id)}" ${t.done?'checked':''}><span><b>${esc(t.t)}</b>${w&&w[0]?` <span class="tag">${esc(w[1])}</span>`:''}<div class="meta">${esc(dname(t.by)||'')} · ${esc(fT(t.at))}${t.done?' · ✓ '+esc(dname(t.doneBy)||'')+' '+esc(fT(t.doneAt)):''}</div></span></label>${t.done?'':`<button class="btn sm" data-a="tkDel" data-k="${esc(t.id)}" aria-label="Remove">✕</button>`}</div>`}
+function tasksPanel(id,c){const p=pendT(c),d=tasksOf(c).filter(t=>t.done).slice(-20).reverse();const pl=((D().notes[id]||{})[T()]||{}).plan||'';
+  return `<div class="panel"><h2>Pending orders · watchlist</h2>
+<div class="row" style="gap:6px;flex-wrap:nowrap"><input id="tk-t" placeholder="e.g. Repeat lithium level tomorrow 8 AM" style="flex:1;min-width:0"><select id="tk-w" style="width:auto;max-width:42%">${TK_WHEN.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('')}</select><button class="btn pr" data-a="tkAdd">Add</button></div>
+<div class="pkg" style="margin:8px 0">${TK_QUICK.map(t=>`<button type="button" class="pkc" data-a="tkAdd" data-t="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>
+${pl?`<button class="btn sm" data-a="tkPlan" style="margin-bottom:8px">↓ Turn today's plan into orders</button>`:''}
+${p.length?p.map(tkLine).join(''):'<p class="muted">No pending orders.</p>'}
+${d.length?`<details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Done (${d.length})</summary>${d.map(tkLine).join('')}</details>`:''}</div>`}
+async function tkSave(L){const c=D().cases[S.cid];if(!c)return;if(await put('cases/'+S.cid,{tasks:L,updatedAt:new Date().toISOString()},true))caseFill()}
+async function tkAdd(b){const items=b.dataset.t?[b.dataset.t]:[v('tk-t')].filter(Boolean);if(!items.length)return toast('Type an order or tap one');const c=D().cases[S.cid];const now=new Date().toISOString();
+  const have=new Set(pendT(c).map(t=>t.t.toLowerCase()));const add=items.filter(t=>!have.has(t.toLowerCase())).map(t=>({id:nid(),t,w:b.dataset.t?'':v('tk-w'),by:myId(),at:now,done:false}));
+  if(!add.length)return toast('Already pending');await tkSave([...tasksOf(c),...add]);toast(add.length===1?'Order added':add.length+' orders added')}
+async function tkPlan(){const c=D().cases[S.cid];const pl=((D().notes[S.cid]||{})[T()]||{}).plan||'';const items=pl.split(/\n|,(?![^(]*\))|;/).map(x=>x.trim().replace(/\.$/,'')).filter(x=>x&&!/^continue same treatment$/i.test(x));
+  const have=new Set(pendT(c).map(t=>t.t.toLowerCase()));const now=new Date().toISOString();const add=items.filter(t=>!have.has(t.toLowerCase())).map(t=>({id:nid(),t,w:'today',by:myId(),at:now,done:false,src:'plan'}));
+  if(!add.length)return toast('Nothing new in today\'s plan');await tkSave([...tasksOf(c),...add]);toast(add.length+' orders from today\'s plan')}
+async function tkDone(b){const c=D().cases[S.cid];const now=new Date().toISOString();await tkSave(tasksOf(c).map(t=>t.id===b.dataset.k?{...t,done:!t.done,doneBy:t.done?null:myId(),doneAt:t.done?null:now}:t))}
+async function tkDel(b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Remove?';return}await tkSave(tasksOf(D().cases[S.cid]).filter(t=>t.id!==b.dataset.k))}
+/* one-tap stable note: opens today's note pre-filled from the last note, for review */
+function stableNote(){const id=S.cid,c=D().cases[id];const prev=notesOf(id).find(x=>x.date<T());if((D().notes[id]||{})[T()])return toast('Today\'s note already exists — edit it');
+  if(!prev)return toast('No previous note to copy — write the first note');noteForm(T());const m=prev.mse||{};
+  pkSet({'n-app':m.app,'n-sp':m.speech,'n-mood':m.mood,'n-th':m.thought,'n-pe':m.perc,'n-cog':m.cog,'n-ins':m.insight,'n-sum':'No change from '+fD(prev.date)+(prev.summary?': '+prev.summary:''),'n-imp':prev.impression||'','n-plan':'Continue same treatment','n-adh':prev.adherence||''});
+  const st=$('#n-st');if(st)st.value=prev.status||c.status||'stable';const r=prev.risk||c.risk||{};[['n-rs',r.suicide],['n-rv',r.violence],['n-ra',r.abscond]].forEach(([i,x])=>{const e=$('#'+i);if(e&&x)e.value=x});S.mdirty=true;
+  toast('Copied from '+fD(prev.date)+' — check, change what differs, Save')}
+/* present mode: whole case on one screen, large print */
+function presentH(id){const c=D().cases[id];if(!c)return '';const ns=notesOf(id),n=ns[0]||{},m=n.mse||{},h=c.hist||{};const day=c.admitted?dd(c.admitted,T())+1:'';
+  const act=(c.meds||[]).filter(x=>x.active);const sc=(c.scores||[]).slice(-4).reverse();const kp=(c.consults||[]).filter(k=>k.status==='pending');
+  const R=(k,v)=>v?`<dt>${k}</dt><dd>${esc(v)}</dd>`:'';const hx=['h-cc','h-onset','h-psy','h-man','h-dep','h-anx','h-beh'].map(k=>h[k]).filter(Boolean).join('; ');
+  return `<div class="pv-top"><button class="btn" data-a="pvGo" data-d="-1">‹</button><span class="sp"></span><button class="btn" data-a="pvClose">✕ Close</button><span class="sp"></span><button class="btn" data-a="pvGo" data-d="1">›</button></div>
+<div class="pv-h"><div class="pv-n">${esc(c.name)} <span>${esc(c.age||'')} ${esc(c.sex||'')}</span></div><div class="pv-m">Bed ${esc(c.bed||'–')}${day?' · Day '+day:''}${c.legal?' · '+esc(c.legal):''} ${stChip(c.status)}</div><div class="pv-dx">${esc(c.dx||'No diagnosis')}</div><div>${riskTags(c.risk)}</div></div>
+<dl class="pv">${R('Current status',c.summary)}${R('Presentation',hx||c.hx)}${R('Past history',[h['h-pph'],h['h-pmed']].filter(Boolean).join('; '))}${R('Substance',h['h-sub'])}${R('Family history',h['h-fh'])}${R('Medical',c.comorb)}
+${n.date?`<dt class="pv-sec">MSE · ${esc(fD(n.date))}</dt><dd></dd>`:''}${R('Appearance & behaviour',m.app)}${R('Speech',m.speech)}${R('Mood / affect',m.mood)}${R('Thought',m.thought)}${R('Perception',m.perc)}${R('Cognition',m.cog)}${R('Insight',m.insight)}
+${R('Medications',act.map(x=>x.n+' '+doseTxt(x)+' '+x.f+(x.r&&x.r!=='PO'?' '+x.r:'')).join('\n'))}${R('Scores',sc.map(x=>(SCALES.find(s=>s.id===x.s)?.t||x.s)+' '+x.total+' ('+fD(x.d)+')').join(' · '))}
+${R('Consults pending',kp.map(k=>specEn(k.spec)+': '+k.reason).join('\n'))}${R('Impression',n.impression)}${R('Plan',n.plan)}${R('Pending orders',pendT(c).map(t=>t.t).join('\n'))}</dl>`}
+function pvOpen(id){let el=document.getElementById('present');if(!el){el=document.createElement('div');el.id='present';el.setAttribute('role','dialog');document.body.appendChild(el)}S.pv=id||S.cid;el.innerHTML=presentH(S.pv);el.scrollTop=0;el.style.display='block';qaVis()}
+function pvClose(){const el=document.getElementById('present');if(el)el.style.display='none';qaVis();if(S.pv&&S.pv!==S.cid)location.hash='case-'+S.pv;S.pv=null}
+function pvGo(b){const L=wardOrder(),i=L.indexOf(S.pv);if(i<0)return;pvOpen(L[(i+(+b.dataset.d)+L.length)%L.length])}
+/* timeline */
+function timelinePanel(id,c){const E=[];const add=(d,ic,t,sub)=>{if(d)E.push({d:String(d),ic,t,sub})};
+  add(c.admitted,'🏥','Admitted'+(c.legal?' · '+c.legal:''),c.dx);if(c.histAt)add(c.histAt.slice(0,10),'📝','Admission history updated',hxDone(c)+'/'+HX.length+' sections');
+  notesOf(id).forEach(n=>add(n.date,'🗒','Progress note · '+(STATUS[n.status]||n.status||''),n.summary));
+  (c.medLog||[]).forEach(x=>add(x.d,'💊',x.t,dname(x.by)));
+  (c.consults||[]).forEach(k=>{add(k.requested,'🩺','Consult requested · '+specEn(k.spec),k.reason);if(k.status==='seen')add(k.seenOn,'✅','Consult seen · '+specEn(k.spec),k.opinion)});
+  (c.scores||[]).forEach(x=>add(x.d,'📊',(SCALES.find(s=>s.id===x.s)?.t||x.s)+': '+x.total,x.band));
+  tasksOf(c).forEach(t=>{add((t.at||'').slice(0,10),'⏳','Order: '+t.t,'');if(t.done)add((t.doneAt||'').slice(0,10),'✔','Done: '+t.t,dname(t.doneBy))});
+  if(c.dischargedOn)add(c.dischargedOn,'🏠','Discharged','');
+  E.sort((a,b)=>b.d.localeCompare(a.d));let last='';
+  return `<div class="panel"><h2>Timeline</h2>${E.length?E.map(e=>{const hd=e.d!==last?`<div class="tl-d">${esc(fDW(e.d))}</div>`:'';last=e.d;return hd+`<div class="tl"><span class="tl-i">${e.ic}</span><div><b>${esc(e.t)}</b>${e.sub?`<div class="meta">${esc(e.sub)}</div>`:''}</div></div>`}).join(''):'<p class="muted">Nothing yet.</p>'}</div>`}
+const RA={tkAdd,tkPlan,tkDone,tkDel,stableNote,present:()=>pvOpen(S.cid),pvClose,pvGo};
+document.addEventListener('keydown',e=>{const el=document.getElementById('present');if(el&&el.style.display==='block'){if(e.key==='Escape')pvClose();else if(e.key==='ArrowRight')pvGo({dataset:{d:1}});else if(e.key==='ArrowLeft')pvGo({dataset:{d:-1}})}});
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -2066,7 +2133,7 @@ function wardFill(){
 <div class="row"><span class="meta">${c.unit?esc(c.unit)+' · ':''}Bed ${esc(c.bed||'–')}${day?' · Day '+day:''}</span><span class="sp"></span>${stChip(c.status)}</div>
 <h3>${esc(c.name)} <span class="meta">${esc(c.age||'')}${esc((c.sex||'')[0]||'')}</span></h3>
 <div class="meta">${esc(c.dx||'')}</div>
-<div>${riskTags(c.risk)}${c.hxNeed&&hxDone(c)<HX.length?`<span class="tag" style="background:var(--acs);color:var(--ac)">📝 History ${hxDone(c)}/${HX.length}</span>`:''}</div>
+<div>${c.admitted===T()&&c.status!=='discharged'?'<span class="tag tnew">🆕 New</span>':''}${riskTags(c.risk)}${pendT(c).length&&c.status!=='discharged'?`<span class="tag tord">⏳ ${pendT(c).length} order${pendT(c).length>1?'s':''}${pendT(c).some(t=>t.w==='now')?' · urgent':''}</span>`:''}${c.hxNeed&&hxDone(c)<HX.length?`<span class="tag" style="background:var(--acs);color:var(--ac)">📝 History ${hxDone(c)}/${HX.length}</span>`:''}</div>
 <div class="sum">${esc(c.summary||'No summary yet')}</div>
 ${meds.length?`<div class="meta">${esc(meds.map(m=>m.n+' '+doseTxt(m)+' '+m.f).join(' · '))}</div>`:''}
 ${c.status==='discharged'?`<div class="ok">Discharged ${esc(fD(c.dischargedOn))}</div>`:ln?.date===T()?`<div class="ok">✓ Today's note by ${esc(dname(ln.by)||'—')}</div>`:`<div class="warn">No note today${ln?.date?' · last '+esc(fD(ln.date)):''}</div>`}
@@ -2090,7 +2157,7 @@ function caseFill(){
   const medRow=m=>{const dur=DURATIONS.find(x=>x[0]===m.dur);const el=m.start?dd(m.start,T())+1:'';const tot=dur?.[2]||0;
     return `<tr class="${m.active?'':'off'}"><td><b>${esc(m.n)}</b>${m.pre?' <span class="tag" style="border-color:var(--pri);color:var(--pri)">Before admission</span>':''}<div class="muted">${esc(m.note||'')}</div></td><td>${esc(doseTxt(m))}<div class="muted">${esc(dailyTxt(m).replace(' = ',''))}</div></td><td>${esc(m.f)}</td><td>${esc(m.r)}</td><td>${esc(fD(m.start))}</td><td>${m.active?(tot>1?`<span class="${el>=tot?'warn':''}">Day ${el} of ${tot}</span>`:esc(dur?.[1]||'')+(el?` <span class="muted">(day ${el})</span>`:'')):'Stopped '+esc(fD(m.stop))+(m.why?' — '+esc(m.why):'')}</td><td>${m.active?`<div class="row"><button class="btn sm" data-a="chgMed" data-m="${esc(m.id)}">Change</button><button class="btn sm" data-a="stopMed" data-m="${esc(m.id)}">Stop</button></div>`:''}</td></tr>`};
   const ml=(c.medLog||[]).filter(x=>x.d===sel);
-  const heroH=`<p style="margin:0 0 8px"><a href="#ward">← Ward</a></p>
+  const heroH=`<div class="row" style="margin:0 0 8px"><a href="#ward">← Ward</a><span class="sp"></span>${navH(id)}</div>
 <div class="panel hero"><div class="row"><span class="meta">Bed ${esc(c.bed||'–')}${c.fileNo?' · File '+esc(c.fileNo):''}${day?' · Day '+day+' of admission':''}</span><span class="sp"></span>${stChip(c.status)}</div>
 <div class="title">${esc(c.name)} <span style="font-size:.5em;font-weight:500">${esc(c.age||'')} ${esc(c.sex||'')}</span></div>
 <div class="meta">${esc(c.dx||'')}${c.legal?' · '+esc(c.legal):''}</div>
@@ -2101,14 +2168,14 @@ function caseFill(){
 ${sup?.phone?`<a class="btn wa" href="${esc(waUrl(sup.phone,txt))}" target="_blank" rel="noopener">WhatsApp ${esc(sup.name)}</a>`:''}
 ${res?.phone&&res.id!==(myId())?`<a class="btn wa" href="${esc(waUrl(res.phone,txt))}" target="_blank" rel="noopener">WhatsApp ${esc(res.name)}</a>`:''}
 <a class="btn wa" href="${esc(waUrl('',txt))}" target="_blank" rel="noopener">Share to a group</a>
-<button class="btn" data-a="copy" data-t="case">Copy</button><button class="btn" data-a="editCase">Edit case</button>${hxDone(c)<HX.length?`<button class="btn" data-a="hxOpen" data-s="${Math.max(0,HX.findIndex(s=>!s.f.some(([k])=>(c.hist||{})[k])))}">📝 Admission history ${hxDone(c)}/${HX.length}</button>`:''}</div></div>
+<button class="btn" data-a="present">🎓 Present</button>${!tn&&ns.some(x=>x.date<T())&&c.status!=='discharged'?'<button class="btn" data-a="stableNote">⚡ No change since last note</button>':''}<button class="btn" data-a="copy" data-t="case">Copy</button><button class="btn" data-a="editCase">Edit case</button>${hxDone(c)<HX.length?`<button class="btn" data-a="hxOpen" data-s="${Math.max(0,HX.findIndex(s=>!s.f.some(([k])=>(c.hist||{})[k])))}">📝 Admission history ${hxDone(c)}/${HX.length}</button>`:''}</div></div>
 `;
   const kpn=(c.consults||[]).filter(k=>k.status==='pending').length;
-  const TABS=[['notes','Notes · '+ns.length],['meds','Meds · '+act.length],['kons','Consults'+(kpn?' · '+kpn+' ⏳':'')],['scores','Scores'+((c.scores||[]).length?' · '+(c.scores||[]).length:'')],['nur','Nursing'+(nurAlerts(id,c).length?' · 🔴'+nurAlerts(id,c).length:'')],['hx','History'+(hxDone(c)?' · '+hxDone(c)+'/'+HX.length:'')],['cds','Guide (CDS)'],['profile','Profile']];
+  const TABS=[['notes','Notes · '+ns.length],['tasks','Orders'+(pendT(c).length?' · '+pendT(c).length+' ⏳':'')],['meds','Meds · '+act.length],['kons','Consults'+(kpn?' · '+kpn+' ⏳':'')],['scores','Scores'+((c.scores||[]).length?' · '+(c.scores||[]).length:'')],['nur','Nursing'+(nurAlerts(id,c).length?' · 🔴'+nurAlerts(id,c).length:'')],['hx','History'+(hxDone(c)?' · '+hxDone(c)+'/'+HX.length:'')],['cds','Guide (CDS)'],['tl','Timeline'],['profile','Profile']];
   const tab=S.ctab||'notes';
   const P={meds:`<div class="panel"><div class="row"><h2 style="margin:0">Current medications</h2><span class="sp"></span><button class="btn pr sm" data-a="addMed">+ Add drug</button></div>
 ${act.length?`<div class="scroll"><table class="stack"><thead><tr><th>Drug</th><th>Dose</th><th>Frequency</th><th>Route</th><th>Started</th><th>Duration</th><th></th></tr></thead><tbody>${act.map(medRow).join('')}</tbody></table></div>`:'<p class="muted">No active medications.</p>'}
-${old.length?`<details><summary class="muted" style="cursor:pointer;padding:8px 0">Stopped medications (${old.length})</summary><table class="stack"><thead><tr><th>Drug</th><th>Dose</th><th>Frequency</th><th>Route</th><th>Started</th><th>Duration</th><th></th></tr></thead><tbody>${old.map(medRow).join('')}</tbody></table></details>`:''}</div>`,cds:glPanel(id,c),hx:hxPanel(id,c),nur:nurHistPanel(id,c,false),kons:consultsPanel(id,c),scores:scoresPanel(id,c),notes:`<div class="panel"><div class="row"><h2 style="margin:0">Progress notes</h2><span class="sp"></span><input type="date" id="jump" value="${esc(sel)}" style="max-width:180px" aria-label="Go to date"></div>
+${old.length?`<details><summary class="muted" style="cursor:pointer;padding:8px 0">Stopped medications (${old.length})</summary><table class="stack"><thead><tr><th>Drug</th><th>Dose</th><th>Frequency</th><th>Route</th><th>Started</th><th>Duration</th><th></th></tr></thead><tbody>${old.map(medRow).join('')}</tbody></table></details>`:''}</div>`,cds:glPanel(id,c),hx:hxPanel(id,c),tasks:tasksPanel(id,c),tl:timelinePanel(id,c),nur:nurHistPanel(id,c,false),kons:consultsPanel(id,c),scores:scoresPanel(id,c),notes:`<div class="panel"><div class="row"><h2 style="margin:0">Progress notes</h2><span class="sp"></span><input type="date" id="jump" value="${esc(sel)}" style="max-width:180px" aria-label="Go to date"></div>
 <div class="dstrip" style="margin:10px 0">${(ns.some(x=>x.date===T())?[]:[{date:T(),none:1}]).concat(ns).map(x=>`<button class="chip ${x.date===sel?'on':''}" data-a="selD" data-d="${esc(x.date)}">${x.date===T()?'Today':esc(fD(x.date))}${x.none?' · empty':''}</button>`).join('')}</div>
 ${n?noteView(n,ml):`<div class="empty"><p>No note for ${esc(fDW(sel))}.</p><button class="btn pr" data-a="note" data-d="${esc(sel)}">Write note for this day</button>${ml.length?`<div class="sec">Medication changes</div>${ml.map(x=>`<div>${esc(x.t)}</div>`).join('')}`:''}</div>`}</div>`,profile:`<div class="panel"><h2>Background</h2><div class="note"><dl>
 <dt>Admitted</dt><dd>${esc(fDW(c.admitted))}${c.legal?' · '+esc(c.legal):''}</dd>
@@ -2462,7 +2529,7 @@ const A={
   demoOn:()=>{S.demo=makeDemo();S.shell='';route()},
   demoOff:()=>{S.demo=null;S.shell='';route()},
 };
-Object.assign(A,NA,VA,PA,HA);
+Object.assign(A,NA,VA,PA,HA,RA);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='bg'&&e.target!==b)return;const f=A[b.dataset.a];if(f){if(b.tagName!=='A'||b.dataset.a==='go')e.preventDefault();f(b,e)}});
 addEventListener('hashchange',route);
 
