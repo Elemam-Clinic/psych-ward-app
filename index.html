@@ -115,6 +115,9 @@ tr.off td{color:var(--mu)}
 #lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto}.lk-in{width:min(340px,100%);text-align:center}.lk-logo{width:92px;height:92px;border-radius:50%;background:#fdf9f5 padding-box,conic-gradient(from 200deg,#efb48f,#e9a0b0,#b9a0d6,#8fb3da,#a9d0c8,#efb48f) border-box;border:4px solid transparent;box-shadow:0 6px 22px #9a86c633}.lk-name{font-weight:700;margin:8px 0 14px;color:var(--mu)}.lk-t{font-size:20px;font-weight:700}.lk-t small{display:block;font-size:14px;font-weight:400;color:var(--mu);margin-top:2px}.lk-p{font-size:14px;margin:8px 0 0}.lk-dots{display:flex;gap:14px;justify-content:center;margin:20px 0 6px}.lk-dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--pri)}.lk-dots i.on{background:var(--pri)}.lk-dots.bad i{border-color:var(--ac)}.lk-msg{min-height:22px;color:var(--ac);font-size:14px;margin-bottom:8px}.lk-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;justify-items:center}.lk-pad button{width:72px;height:72px;border-radius:50%;border:1px solid var(--ln);background:var(--pn);color:var(--ink);font-size:26px;font-weight:600;cursor:pointer}.lk-pad button:disabled{opacity:.4}.lk-pad .lk-txt{border:0;background:none;font-size:16px;color:var(--mu)}.lk-pad .lk-bio{font-size:24px;line-height:1}.lk-bio small{display:block;font-size:10px;color:var(--mu)}.lk-face{width:100%;min-height:60px;font-size:18px;flex-direction:column;gap:0;margin:16px 0 4px}.lk-face small{font-size:13px;font-weight:400;opacity:.9}.lk-forgot{margin-top:18px;background:none;border:0;color:var(--mu);text-decoration:underline;font-size:14px;cursor:pointer;min-height:44px}
 .aibox{border:1px solid light-dark(#d9cfe9,#3a3352);background:light-dark(#f1ecf7,#221e30);border-radius:12px;padding:12px;margin:8px 0 14px}.btn.ai{background:light-dark(#6e5aa8,#5a4a90);color:#fff;border-color:light-dark(#6e5aa8,#5a4a90)}.btn.rec{background:#dc2626!important;color:#fff!important}
 .wc-ring{background:#fdf9f5 padding-box,conic-gradient(from 200deg,#efb48f,#e9a0b0,#b9a0d6,#8fb3da,#a9d0c8,#efb48f) border-box;border:5px solid transparent;box-shadow:0 8px 28px #9a86c633!important}
+.pk{margin:6px 0 2px}.pkg{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:6px}.pkl{font-size:12px;color:var(--mu);font-weight:600;min-width:74px}
+.pkc{border:1px solid var(--ln);background:var(--pn);color:var(--ink);border-radius:99px;padding:3px 10px;min-height:30px;font-size:13px;cursor:pointer}.pkc.on{background:var(--pri);border-color:var(--pri);color:#fff}
+#n-app,#n-sp,#n-mood,#n-th,#n-pe,#n-cog,#n-ins{min-height:46px}
 #vm{position:fixed;z-index:60;display:none;gap:4px}#vm button{width:36px;height:36px;min-height:36px;border-radius:50%;border:1px solid var(--ln);background:var(--pn);color:var(--ink);font-size:17px;padding:0;box-shadow:0 2px 8px #0002;cursor:pointer}#vm button.rec{background:#c0392b;color:#fff;border-color:#c0392b;animation:vmp 1.2s infinite}
 @keyframes vmp{0%{box-shadow:0 0 0 0 #c0392b88}70%{box-shadow:0 0 0 10px #c0392b00}100%{box-shadow:0 0 0 0 #c0392b00}}
 .vm-f{padding-inline-end:48px!important}
@@ -1699,6 +1702,59 @@ async function qaNew(){aiStop();const t=v('ai-t'),im=AI.imgs.slice();caseForm();
 /* keyboard dictation too (e.g. iPhone keyboard mic): fix Arabic-letter English terms when leaving a field */
 document.addEventListener('focusout',e=>{const f=e.target;if(!f||!(f.tagName==='TEXTAREA'||(f.tagName==='INPUT'&&['text','search'].includes(f.type)))||/^a-/.test(f.id)||f.closest('#lock')||!/[\u0621-\u064A]/.test(f.value))return;const n=medNorm(f.value);if(n!==f.value){f.value=n;f.dispatchEvent(new Event('input',{bubbles:true}));f.dispatchEvent(new Event('change',{bubbles:true}))}},true);
 const VA={qAdd:qaOpen,qGo:()=>aiBatch(null,S.qaCase),qNew:qaNew};
+/* ---------- Tap-to-write: structured descriptor chips under note fields (text stays editable) ---------- */
+// group: [label, exclusive?, [terms]]  — tapping a term adds/removes it in the field; exclusive groups keep one term.
+const PICK={
+ 'n-ov':[['Sleep',1,['Slept well','Slept fairly','Poor sleep','Did not sleep']],['Intake',1,['Ate well','Fair intake','Poor intake','Refused food']],
+   ['Night',0,['Calm night','No PRN','PRN given','Agitated at night','Physical restraint','Seclusion','No incidents','Aggressive incident','Self-harm incident','Absconding attempt','Refused medication']]],
+ 'n-sub':[['',0,['Feels better','Feels the same','Feels worse','Denies complaints','Wants discharge','Complains of side effects','Sleep improved','Still hears voices','Denies hearing voices','Denies suicidal ideation','Expresses suicidal ideation','Denies being ill']]],
+ 'n-app':[['Appearance',0,['Well-kempt','Unkempt','Poor hygiene','Dishevelled','Appropriately dressed','Bizarre dress','Looks stated age','Thin','Overweight','Self-harm scars']],
+   ['Attitude',0,['Cooperative','Partially cooperative','Uncooperative','Guarded','Suspicious','Hostile','Over-familiar','Disinhibited','Withdrawn']],
+   ['Eye contact',1,['Good eye contact','Poor eye contact','Avoidant eye contact','Staring']],['Rapport',1,['Rapport easily established','Rapport difficult','Rapport not established']],
+   ['Psychomotor',0,['Calm','Restless','Agitated','Psychomotor retardation','Psychomotor agitation','Hallucinatory behaviour','Tremor','EPS signs']],
+   ['Catatonic',0,['Mutism','Posturing','Mannerisms','Stereotypies','Negativism','Waxy flexibility','Echopraxia','Stupor']]],
+ 'n-sp':[['Rate',1,['Normal rate','Slow','Rapid','Pressured speech']],['Volume',1,['Normal volume','Loud','Soft']],['Amount',1,['Normal amount','Poverty of speech','Talkative','Mute']],
+   ['Tone',1,['Normal tone','Monotonous']],['Quality',0,['Coherent','Relevant','Irrelevant','Incoherent','Increased latency','Dysarthric','Slurred']]],
+ 'n-mood':[['Mood',1,['Euthymic mood','Low mood','Elated mood','Irritable mood','Anxious mood','Angry mood']],
+   ['Affect',0,['Euthymic affect','Depressed affect','Euphoric affect','Irritable affect','Anxious affect','Labile','Blunted','Flat','Restricted','Reactive','Non-reactive']],
+   ['Congruence',1,['Congruent with mood','Incongruent with mood','Inappropriate affect']]],
+ 'n-th':[['Form',0,['Logical, goal-directed','Circumstantial','Tangential','Loosening of association','Flight of ideas','Derailment','Thought block','Neologisms','Perseveration','Word salad','Poverty of thought']],
+   ['Delusions',0,['No delusions','Persecutory delusions','Delusions of reference','Grandiose delusions','Nihilistic delusions','Delusions of guilt','Delusional jealousy','Erotomanic delusions','Somatic delusions','Delusions of control','Thought insertion','Thought withdrawal','Thought broadcasting']],
+   ['Other content',0,['Overvalued ideas','Obsessions','Preoccupations','Hopelessness','Worthlessness','Guilt']],
+   ['Suicide / harm',1,['No suicidal ideation','Passive death wishes','Suicidal ideation without plan','Suicidal ideation with plan']],['Homicidal',1,['No homicidal ideation','Homicidal ideation']]],
+ 'n-pe':[['',0,['No perceptual disturbance','Auditory hallucinations','Second-person voices','Third-person voices','Running commentary','Command hallucinations','Visual hallucinations','Tactile hallucinations','Olfactory hallucinations','Illusions','Depersonalization','Derealization','Pseudohallucinations','Responding to voices']]],
+ 'n-cog':[['Consciousness',1,['Alert','Drowsy','Fluctuating consciousness']],['Orientation',1,['Oriented ×3','Disoriented to time','Disoriented to time and place','Disoriented ×3']],
+   ['Attention',1,['Attention intact','Attention impaired']],['Memory',1,['Memory grossly intact','Recent memory impaired','Remote memory impaired']],['Abstraction',1,['Abstraction intact','Concrete thinking']]],
+ 'n-ins':[['Insight',1,['Full insight','Partial insight','Poor insight','No insight']],['Accepts',0,['Accepts illness','Accepts treatment','Denies illness','Refuses treatment']],['Judgement',1,['Judgement intact','Judgement impaired']]],
+ 'n-imp':[['Course',1,['Improving','Static','Worsening','In remission']],['',0,['Responding to treatment','Partial response','Poor adherence','Side effects limiting treatment','Risk persists','Risk reduced','Ready for discharge planning']]],
+ 'n-plan':[['Medication',0,['Continue same treatment','Increase dose','Decrease dose','Switch antipsychotic','Add PRN','Stop PRN','Depot / LAI']],
+   ['Monitoring',0,['Vitals monitoring','Maintain observation level','Increase observation','Reduce observation','Lithium level','CBC','Lipid profile & RBS','ECG','LFT & KFT','Urine drug screen']],
+   ['Other',0,['Consult internal medicine','Consult neurology','Consider ECT','Family meeting','Psychoeducation','Home leave','Plan discharge','Discharge today']]]};
+const MSE_NORMAL={'n-app':'Well-kempt, Cooperative, Good eye contact, Rapport easily established, Calm','n-sp':'Normal rate, Normal volume, Normal amount, Coherent, Relevant',
+ 'n-mood':'Euthymic mood, Euthymic affect, Reactive, Congruent with mood','n-th':'Logical, goal-directed, No delusions, No suicidal ideation, No homicidal ideation',
+ 'n-pe':'No perceptual disturbance','n-cog':'Alert, Oriented ×3, Attention intact, Memory grossly intact','n-ins':'Full insight, Accepts treatment, Judgement intact'};
+const pkSplit=s=>String(s||'').split(/\s*[,;]\s*(?![^(]*\))/).map(x=>x.trim()).filter(Boolean);
+// "Logical, goal-directed" contains a comma: keep it as one item
+function pkItems(id,s){const all=(PICK[id]||[]).flatMap(g=>g[2]);let t=String(s||'');const out=[];
+  for(const term of all.filter(x=>x.includes(','))){const i=t.toLowerCase().indexOf(term.toLowerCase());if(i>=0){out.push({i,v:t.substr(i,term.length)});t=t.slice(0,i)+'\u0000'.repeat(term.length)+t.slice(i+term.length)}}
+  pkSplit(t).forEach(v=>{const c=v.replace(/\u0000+/g,'').trim();if(c)out.push({i:t.indexOf(v),v:c})});return out.sort((a,b)=>a.i-b.i).map(x=>x.v)}
+function pkHas(id,term){return pkItems(id,v(id)).some(x=>x.toLowerCase()===term.toLowerCase())}
+function pkH(id){return `<div class="pk" data-f="${id}">${PICK[id].map(([l,x,ts],g)=>`<div class="pkg">${l?`<span class="pkl">${esc(l)}</span>`:''}${ts.map(t=>`<button type="button" class="pkc" data-a="pk" data-f="${id}" data-g="${g}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>`).join('')}</div>`}
+function pkSync(id){const box=document.querySelector(`.pk[data-f="${id}"]`);if(!box)return;const f=document.getElementById(id);if(f&&f.tagName==='TEXTAREA'){f.style.height='auto';f.style.height=Math.max(46,f.scrollHeight+2)+'px'}const have=new Set(pkItems(id,v(id)).map(x=>x.toLowerCase()));box.querySelectorAll('.pkc').forEach(b=>b.classList.toggle('on',have.has(b.dataset.t.toLowerCase())))}
+function pkMount(){Object.keys(PICK).forEach(id=>{const f=document.getElementById(id);if(!f||document.querySelector(`.pk[data-f="${id}"]`))return;f.insertAdjacentHTML('afterend',pkH(id));pkSync(id)})}
+function pkToggle(b){const id=b.dataset.f,t=b.dataset.t,f=document.getElementById(id);const grp=PICK[id][+b.dataset.g];let it=pkItems(id,f.value);const lo=t.toLowerCase();
+  if(it.some(x=>x.toLowerCase()===lo))it=it.filter(x=>x.toLowerCase()!==lo);
+  else{const g=new Set(grp[2].map(x=>x.toLowerCase())),neg=x=>/^(no|none|denies|calm night|no incidents)\b/i.test(x);
+    if(grp[1]||neg(t))it=it.filter(x=>!g.has(x.toLowerCase()));else it=it.filter(x=>!(g.has(x.toLowerCase())&&neg(x)));it.push(t)}
+  const ord=(PICK[id]||[]).flatMap(g=>g[2]).map(x=>x.toLowerCase()),pos=x=>{const i=ord.indexOf(x.toLowerCase());return i<0?-1:i};
+  it=it.map((x,k)=>[x,k]).sort((a,b)=>(pos(a[0])-pos(b[0]))||(a[1]-b[1])).map(x=>x[0]);
+  f.value=it.join(', ');f.dispatchEvent(new Event('input',{bubbles:true}));pkSync(id)}
+function pkSet(map){Object.entries(map).forEach(([id,val])=>{const f=document.getElementById(id);if(f&&val!=null){f.value=val;f.dispatchEvent(new Event('input',{bubbles:true}));pkSync(id)}})}
+document.addEventListener('input',e=>{if(e.target.id&&PICK[e.target.id])pkSync(e.target.id)});
+const PA={pk:pkToggle,
+  mseNormal:()=>{pkSet(MSE_NORMAL);toast('Normal MSE filled — edit what differs')},
+  msePrev:()=>{const p=notesOf(S.cid).find(x=>x.date<($('[data-a=saveNote]')?.dataset.d||T()));const m=p?.mse;if(!m)return toast('No previous note to copy');
+    pkSet({'n-app':m.app,'n-sp':m.speech,'n-mood':m.mood,'n-th':m.thought,'n-pe':m.perc,'n-cog':m.cog,'n-ins':m.insight});toast('Copied MSE from '+fD(p.date)+' — tap to change')}};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -2165,13 +2221,13 @@ function noteForm(date){
 <div class="fg">${sel('n-st','Status today',opt(Object.entries(STATUS),n.status||c.status))}${sel('n-adh','Adherence',opt([['','—'],'Good','Partial','Refusing','Covert / IM'],n.adherence))}
 ${ta('n-sum','Today in one line — becomes the case summary',n.summary,'e.g. Less agitated, slept 7 h, no PRN; persecutory delusions persist')}
 ${ta('n-ov','Overnight / nursing report',n.overnight,'Sleep, intake, PRN given, incidents, restraint')}${ta('n-sub','Subjective',n.subjective,'')}</div>
-<div class="sec">Mental state examination</div><div class="fg">
-${inp('n-app','Appearance & behaviour',m.app,'text',1)}${inp('n-sp','Speech',m.speech)}${inp('n-mood','Mood / affect',m.mood)}${inp('n-th','Thought form / content',m.thought,'text',1)}${inp('n-pe','Perception',m.perc)}${inp('n-cog','Cognition',m.cog)}${inp('n-ins','Insight / judgement',m.insight)}</div>
+<div class="sec">Mental state examination</div><p class="muted" style="margin:-4px 0 8px;font-size:13px">Tap to write · اضغط للاختيار، والكتابة اختيارية</p><div class="row" style="margin-bottom:10px"><button type="button" class="btn sm" data-a="mseNormal">✓ Normal MSE</button>${prev?.mse?'<button type="button" class="btn sm" data-a="msePrev">↺ Same as last note</button>':''}</div><div class="fg">
+${ta('n-app','Appearance & behaviour',m.app)}${ta('n-sp','Speech',m.speech)}${ta('n-mood','Mood / affect',m.mood)}${ta('n-th','Thought form / content',m.thought)}${ta('n-pe','Perception',m.perc)}${ta('n-cog','Cognition',m.cog)}${ta('n-ins','Insight / judgement',m.insight)}</div>
 <div class="sec">Side effects, risk, vitals</div><div class="chips" style="margin-bottom:10px">${SE.map((x,i)=>`<label class="chip" style="margin:0;color:inherit;font-weight:400;display:flex;gap:6px;align-items:center"><input type="checkbox" id="n-se${i}" style="width:18px;min-height:18px" ${(n.se||[]).includes(x)?'checked':''}>${esc(x)}</label>`).join('')}</div>
 <div class="fg">${inp('n-seo','Other side effects',n.seOther,'text',1)}${sel('n-rs','Suicide risk',opt(RISK,r.suicide||'None'))}${sel('n-rv','Violence risk',opt(RISK,r.violence||'None'))}${sel('n-ra','Absconding risk',opt(RISK,r.abscond||'None'))}
 ${inp('n-vit','Vitals / labs',n.vitals,'text',1,'BP, HR, T, weight, Li level, CBC, ECG…')}${ta('n-imp','Impression',n.impression)}${ta('n-plan','Plan',n.plan,'Investigations, medication changes, leave, family meeting, ECT…')}</div>
 <label style="display:flex;gap:10px;align-items:center;font-size:15px;color:inherit;margin-bottom:12px"><input type="checkbox" id="n-upd" style="width:22px;min-height:22px" ${date>=(c.lastNote?.date||'')?'checked':''}> Update the case's current status, summary and risk</label>
-<div class="row"><button class="btn pr" data-a="saveNote" data-d="${esc(date)}">Save note</button><button class="btn" data-a="close">Cancel</button></div>`,'note-'+cid+'-'+date);
+<div class="row"><button class="btn pr" data-a="saveNote" data-d="${esc(date)}">Save note</button><button class="btn" data-a="close">Cancel</button></div>`,'note-'+cid+'-'+date);pkMount();
 }
 async function saveNote(date){
   const cid=S.cid,c=D().cases[cid],old=(D().notes[cid]||{})[date]||{};const by=myId();const now=new Date().toISOString();
@@ -2299,7 +2355,7 @@ const A={
   demoOn:()=>{S.demo=makeDemo();S.shell='';route()},
   demoOff:()=>{S.demo=null;S.shell='';route()},
 };
-Object.assign(A,NA,VA);
+Object.assign(A,NA,VA,PA);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='bg'&&e.target!==b)return;const f=A[b.dataset.a];if(f){if(b.tagName!=='A'||b.dataset.a==='go')e.preventDefault();f(b,e)}});
 addEventListener('hashchange',route);
 
