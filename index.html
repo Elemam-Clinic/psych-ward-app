@@ -115,6 +115,8 @@ tr.off td{color:var(--mu)}
 #lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto}.lk-in{width:min(340px,100%);text-align:center}.lk-logo{width:92px;height:92px;border-radius:50%;background:#fdf9f5 padding-box,conic-gradient(from 200deg,#efb48f,#e9a0b0,#b9a0d6,#8fb3da,#a9d0c8,#efb48f) border-box;border:4px solid transparent;box-shadow:0 6px 22px #9a86c633}.lk-name{font-weight:700;margin:8px 0 14px;color:var(--mu)}.lk-t{font-size:20px;font-weight:700}.lk-t small{display:block;font-size:14px;font-weight:400;color:var(--mu);margin-top:2px}.lk-p{font-size:14px;margin:8px 0 0}.lk-dots{display:flex;gap:14px;justify-content:center;margin:20px 0 6px}.lk-dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--pri)}.lk-dots i.on{background:var(--pri)}.lk-dots.bad i{border-color:var(--ac)}.lk-msg{min-height:22px;color:var(--ac);font-size:14px;margin-bottom:8px}.lk-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;justify-items:center}.lk-pad button{width:72px;height:72px;border-radius:50%;border:1px solid var(--ln);background:var(--pn);color:var(--ink);font-size:26px;font-weight:600;cursor:pointer}.lk-pad button:disabled{opacity:.4}.lk-pad .lk-txt{border:0;background:none;font-size:16px;color:var(--mu)}.lk-pad .lk-bio{font-size:24px;line-height:1}.lk-bio small{display:block;font-size:10px;color:var(--mu)}.lk-face{width:100%;min-height:60px;font-size:18px;flex-direction:column;gap:0;margin:16px 0 4px}.lk-face small{font-size:13px;font-weight:400;opacity:.9}.lk-forgot{margin-top:18px;background:none;border:0;color:var(--mu);text-decoration:underline;font-size:14px;cursor:pointer;min-height:44px}
 .aibox{border:1px solid light-dark(#d9cfe9,#3a3352);background:light-dark(#f1ecf7,#221e30);border-radius:12px;padding:12px;margin:8px 0 14px}.btn.ai{background:light-dark(#6e5aa8,#5a4a90);color:#fff;border-color:light-dark(#6e5aa8,#5a4a90)}.btn.rec{background:#dc2626!important;color:#fff!important}
 .wc-ring{background:#fdf9f5 padding-box,conic-gradient(from 200deg,#efb48f,#e9a0b0,#b9a0d6,#8fb3da,#a9d0c8,#efb48f) border-box;border:5px solid transparent;box-shadow:0 8px 28px #9a86c633!important}
+.hxdots{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}.hxd{width:34px;height:34px;min-height:34px;border-radius:50%;border:1px solid var(--ln);background:var(--pn);color:var(--mu);font-weight:700;padding:0;cursor:pointer}.hxd.ok{background:var(--acs);color:var(--ink)}.hxd.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.hxnav{position:sticky;bottom:-18px;background:var(--pn);display:flex;align-items:center;gap:8px;padding:10px 0 12px;margin-top:10px;border-top:1px solid var(--ln);z-index:3}
 .mdbar{position:sticky;top:0;height:0;z-index:4;display:flex;justify-content:flex-end}.mdx{width:42px;height:42px;min-height:42px;border-radius:50%;border:1px solid var(--ln);background:var(--pn);color:var(--ink);font-size:18px;padding:0;margin:-8px -8px 0 0;box-shadow:0 2px 10px #0003;cursor:pointer}
 .md>h2:first-of-type{padding-inline-end:44px}
 .mdq{position:fixed;inset:0;z-index:30;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px}.mdq-in{background:var(--pn);border-radius:14px;padding:18px;max-width:420px;width:100%;box-shadow:0 10px 40px #0005}
@@ -1772,6 +1774,73 @@ const PA={pk:pkToggle,
   mseNormal:()=>{pkSet(MSE_NORMAL);toast('Normal MSE filled — edit what differs')},
   msePrev:()=>{const p=notesOf(S.cid).find(x=>x.date<($('[data-a=saveNote]')?.dataset.d||T()));const m=p?.mse;if(!m)return toast('No previous note to copy');
     pkSet({'n-app':m.app,'n-sp':m.speech,'n-mood':m.mood,'n-th':m.thought,'n-pe':m.perc,'n-cog':m.cog,'n-ins':m.insight});toast('Copied MSE from '+fD(p.date)+' — tap to change')}};
+/* ---------- Admission history: guided, tap-first, scientific order (saved step by step in cases.data.hist) ---------- */
+const HX_MSE={'h-app':'n-app','h-sp':'n-sp','h-mood':'n-mood','h-th':'n-th','h-pe':'n-pe','h-cog':'n-cog','h-ins':'n-ins'};
+const HX=[
+ {k:'id',t:'Identification & referral',ar:'البيانات والإحالة',f:[
+  ['h-idn','Personal data',[['Marital',1,['Single','Married','Divorced','Widowed']],['Education',1,['Illiterate','Primary','Preparatory','Secondary','University','Postgraduate']],
+    ['Occupation',1,['Unemployed','Student','Manual worker','Employee','Professional','Housewife','Retired','Military conscript']],['Residence',1,['Urban','Rural']],['Lives with',0,['Parents','Spouse','Children','Siblings','Alone','Extended family']]]],
+  ['h-ref','Referral & informant',[['Referred by',1,['Self-referred','Brought by family','Outpatient clinic','Emergency room','Other hospital','Police / court']],
+    ['Informant',0,['Patient','Father','Mother','Spouse','Brother','Sister','Son / daughter','Other relative']],['Reliability',1,['Reliable informant','Partially reliable informant','Unreliable informant']]]]]},
+ {k:'cc',t:'Chief complaint',ar:'الشكوى',f:[
+  ['h-cc','Complaint (in order of importance)',[['',0,['Aggression','Agitation','Talking / laughing to self','Suspiciousness','Bizarre behaviour','Insomnia','Refusing food','Social withdrawal','Low mood','Excessive talk & spending','Suicidal attempt','Self-harm','Substance use','Confusion','Medication non-adherence','Abnormal movements']],
+    ['Duration',1,['for days','for < 1 month','for 1–6 months','for > 6 months','for years']]],'Patient\'s own words, if useful']]},
+ {k:'hpi',t:'History of present illness',ar:'تاريخ المرض الحالي',f:[
+  ['h-onset','Onset, course & precipitants',[['Onset',1,['Acute onset (< 2 weeks)','Subacute onset','Insidious onset']],['Course',1,['Continuous course','Episodic course','Progressive course','Fluctuating course','Improving course']],
+    ['Precipitant',0,['Stopped medication','After substance use','Stressful life event','Postpartum','Physical illness','No clear precipitant']]]],
+  ['h-psy','Psychotic symptoms',[['',0,['Persecutory delusions','Delusions of reference','Grandiose delusions','Religious delusions','Delusional jealousy','Delusions of control','Thought insertion / withdrawal / broadcasting','Auditory hallucinations','Command hallucinations','Visual hallucinations','Talking / laughing to self','Disorganized behaviour','Negative symptoms','No psychotic symptoms']]]],
+  ['h-man','Manic symptoms',[['',0,['Elevated mood','Irritability','Decreased need for sleep','Pressured speech','Flight of ideas','Grandiosity','Increased goal-directed activity','Overspending','Disinhibition','Hypersexuality','Distractibility','No manic symptoms']]]],
+  ['h-dep','Depressive symptoms',[['',0,['Low mood','Anhedonia','Fatigue','Insomnia','Hypersomnia','Poor appetite','Weight loss','Psychomotor retardation','Guilt','Worthlessness','Hopelessness','Poor concentration','Death wishes','Suicidal ideation','Suicide attempt','No depressive symptoms']]]],
+  ['h-anx','Anxiety, OCD & trauma',[['',0,['Generalized worry','Panic attacks','Phobic avoidance','Obsessions','Compulsions','Trauma re-experiencing','Trauma avoidance','Hyperarousal','Somatic complaints','Dissociative episodes','None']]]],
+  ['h-beh','Behaviour & biological functions',[['',0,['Aggression to people','Aggression to property','Threats','Self-harm','Wandering / absconding','Self-neglect','Refusing food','Refusing medication','Sleep disturbance','Catatonic features','Confusion / disorientation']]]],
+  ['h-tx','Help sought this episode',[['',0,['No treatment before admission','Seen in outpatient clinic','Started on medication','Stopped medication','Traditional / religious healer','Previous ER visit']]]]]},
+ {k:'past',t:'Past psychiatric history',ar:'التاريخ المرضي السابق',f:[
+  ['h-pph','Previous episodes',[['',0,['No previous psychiatric history','Previous similar episodes','Previous manic episodes','Previous depressive episodes','Previous admissions','Previous involuntary admission','Previous ECT','Previous suicide attempts','Full remission between episodes','Residual symptoms between episodes']]]],
+  ['h-pmed','Previous medications & response',[['Drugs',0,['Olanzapine','Risperidone','Haloperidol','Quetiapine','Aripiprazole','Clozapine','Depot antipsychotic','Lithium','Valproate','Carbamazepine','Lamotrigine','SSRI','TCA','Benzodiazepines']],
+    ['Response',0,['Good response','Partial response','No response','Intolerable side effects']],['Adherence',1,['Good adherence','Partial adherence','Poor adherence']]],'e.g. olanzapine 20 mg × 6 weeks, partial response']]},
+ {k:'med',t:'Medical history',ar:'التاريخ الطبي',f:[
+  ['h-mh','Medical & surgical',[['',0,['No medical illness','Hypertension','Diabetes','Thyroid disease','Epilepsy','Head injury','Cardiac disease','Liver disease','Renal disease','HCV','HBV','Previous surgery','Drug allergy']],['Women',0,['Pregnant','Lactating','Postpartum','Irregular menses']]]]]},
+ {k:'sub',t:'Substance use',ar:'التعاطي',f:[
+  ['h-sub','Substances',[['Substance',0,['No substance use','Tobacco','Cannabis (hashish / bango)','Tramadol','Heroin','Alcohol','Benzodiazepines','Pregabalin','Synthetic cannabinoids (strox / voodoo)','Methamphetamine (ice / shabu)','Cocaine','Volatile solvents']],
+    ['Pattern',1,['Occasional use','Regular use','Daily use','Dependence']],['Route',0,['Oral','Smoked','Snorted','IV']],['Last use',1,['Last use < 24 h','Last use 1–3 days','Last use > 1 week','Abstinent > 1 year']],
+    ['Features',0,['Tolerance','Craving','Withdrawal history','Withdrawal seizures','Previous detox']]]]]},
+ {k:'fam',t:'Family history',ar:'التاريخ العائلي',f:[
+  ['h-fh','Family history',[['',0,['No family history of mental illness','Psychosis','Bipolar disorder','Depression','Suicide','Substance use','Epilepsy','Intellectual disability','Positive consanguinity']],['Relative',0,['1st-degree relative','2nd-degree relative']]],'Which relative, diagnosis, treatment']]},
+ {k:'pers',t:'Personal & social history',ar:'التاريخ الشخصي والاجتماعي',f:[
+  ['h-dev','Development & childhood',[['',0,['Normal birth & development','Perinatal complications','Delayed milestones','Febrile convulsions','Childhood behavioural problems','School failure','Bullying','Childhood abuse']]]],
+  ['h-soc','Social situation',[['',0,['Good social support','Poor social support','Family conflict','Financial stress','Work problems','Marital problems','Recent loss / bereavement']]]],
+  ['h-for','Forensic',[['',1,['No forensic history','Police record','Previous imprisonment','Pending legal case']]]],
+  ['h-pmp','Premorbid personality',[['',0,['Well-adjusted','Sociable','Introverted','Anxious','Obsessional','Impulsive','Suspicious','Dependent','Antisocial traits']]]]]},
+ {k:'mse',t:'Mental state on admission',ar:'الـ MSE عند الدخول',f:Object.entries(HX_MSE).map(([h,n])=>[h,{'n-app':'Appearance & behaviour','n-sp':'Speech','n-mood':'Mood / affect','n-th':'Thought form / content','n-pe':'Perception','n-cog':'Cognition','n-ins':'Insight / judgement'}[n],null])},
+ {k:'form',t:'Risk, diagnosis & plan',ar:'الخطورة والتشخيص والخطة',f:[
+  ['h-risk','Risk assessment',[['Suicide',1,['Suicide risk: low','Suicide risk: moderate','Suicide risk: high']],['Violence',1,['Violence risk: low','Violence risk: moderate','Violence risk: high']],
+    ['Absconding',1,['Absconding risk: low','Absconding risk: moderate','Absconding risk: high']],['Other',0,['Self-neglect risk','Vulnerability / exploitation','Risk to children']]]],
+  ['h-dd','Differential diagnosis',null],
+  ['h-inv','Investigations requested',[['',0,['CBC','LFT','KFT','Electrolytes','RBS','Lipid profile','TSH','Urine drug screen','Pregnancy test','Viral markers','ECG','CT brain','MRI brain','EEG']]]],
+  ['h-plan','Initial plan',[['Observation',1,['1:1 observation','Close observation','General observation']],['Treatment',0,['Start antipsychotic','Start mood stabilizer','Start antidepressant','Benzodiazepine for agitation','Detox protocol','Thiamine','Consider ECT','Medical consult','Family psychoeducation','Collateral history']]]]]}];
+// register chip lists (MSE + DD reuse the progress-note and diagnosis lists)
+HX.forEach(s=>s.f.forEach(([id,,g])=>{PICK[id]=g||PICK[HX_MSE[id]]||(id==='h-dd'?PICK['c-dx']:[])}));
+const hxDone=c=>HX.filter(s=>s.f.some(([id])=>(c.hist||{})[id])).length;
+function hxForm(cid,step=0){const c=D().cases[cid];if(!c)return;S.hxc=cid;S.hx={...(c.hist||{})};S.hxs=step;const s=HX[step];
+  modal(`<h2>Admission history · التاريخ المرضي</h2><p class="muted" style="margin:-6px 0 8px">${esc(c.name)} · Bed ${esc(c.bed||'–')} · Step ${step+1} of ${HX.length}</p>
+<div class="hxdots">${HX.map((x,i)=>`<button type="button" class="hxd ${i===step?'on':''} ${HX[i].f.some(([id])=>S.hx[id])?'ok':''}" data-a="saveHx" data-go="${i}" title="${esc(x.t)}">${i+1}</button>`).join('')}</div>
+<div class="sec">${step+1}. ${esc(s.t)} · ${esc(s.ar)}</div>${s.k==='mse'?'<div class="row" style="margin-bottom:10px"><button type="button" class="btn sm" data-a="hxNormal">✓ Normal MSE</button></div>':''}
+<div class="fg">${s.f.map(([id,l,,ph])=>ta(id,esc(l),S.hx[id],ph||'Tap below, or type / 🎤')).join('')}</div>
+<div class="hxnav"><button type="button" class="btn" data-a="saveHx" data-go="${step-1}" ${step?'':'disabled'}>← Back</button><span class="sp"></span><span class="muted" style="font-size:13px">${hxDone({hist:S.hx})}/${HX.length}</span><span class="sp"></span><button type="button" class="btn pr" data-a="saveHx" data-go="${step<HX.length-1?step+1:'done'}">${step<HX.length-1?'Save & next →':'✓ Save & finish'}</button></div>`,'hx-'+cid+'-'+step);
+  pkMount()}
+async function saveHx(b){const cid=S.hxc,c=D().cases[cid];if(!c)return closeModal();const exit=S.mexit;S.mexit=false;
+  HX[S.hxs].f.forEach(([id])=>{const e=document.getElementById(id);if(e)S.hx[id]=e.value.trim()});
+  const u={hist:{...S.hx},histAt:new Date().toISOString(),histBy:myId(),updatedAt:new Date().toISOString()};
+  const r=S.hx['h-risk']||'';const lv=k=>{const m=r.match(new RegExp(k+' risk: (low|moderate|high)','i'));return m?m[1][0].toUpperCase()+m[1].slice(1):null};
+  const rk={...(c.risk||{})};let rc=0;[['suicide','Suicide'],['violence','Violence'],['abscond','Absconding']].forEach(([k,l])=>{const x=lv(l);if(x&&rk[k]!==x){rk[k]=x;rc++}});if(rc)u.risk=rk;
+  if(!c.comorb&&S.hx['h-mh']&&!/^No medical illness$/i.test(S.hx['h-mh']))u.comorb=S.hx['h-mh'];
+  if(!(await put('cases/'+cid,u,true)))return;LS.del('pw.draft.hx-'+cid+'-'+S.hxs);
+  const go=b?.dataset.go;if(exit||go==='done'||go==null){closeModal();toast(go==='done'?'Admission history saved':'Saved');if(S.view==='case')render();return}
+  hxForm(cid,Math.max(0,Math.min(HX.length-1,+go)))}
+function hxPanel(id,c){const h=c.hist||{},n=hxDone(c);
+  return `<div class="panel"><div class="row"><h2 style="margin:0">Admission history</h2><span class="sp"></span><span class="muted">${n}/${HX.length} sections</span><button class="btn pr sm" data-a="hxOpen" data-s="${Math.max(0,HX.findIndex(s=>!s.f.some(([k])=>h[k])))}">${n?'Edit / continue':'Start'}</button></div>
+${n?HX.filter(s=>s.f.some(([k])=>h[k])).map(s=>`<div class="sec">${esc(s.t)}</div><div class="note"><dl>${s.f.filter(([k])=>h[k]).map(([k,l])=>`<dt>${esc(l)}</dt><dd>${esc(h[k])}</dd>`).join('')}</dl></div>`).join('')+(c.histAt?`<p class="meta">Last updated ${esc(fT(c.histAt))}${c.histBy?' by '+esc(dname(c.histBy)):''}</p>`:''):'<p class="muted">No admission history yet. Tap Start: it goes step by step and is mostly tapping.</p>'}</div>`}
+const HA={saveHx,hxOpen:b=>hxForm(S.cid,+(b.dataset.s||0)),hxNormal:()=>{pkSet(Object.fromEntries(Object.entries(HX_MSE).map(([h,n])=>[h,MSE_NORMAL[n]])));toast('Normal MSE filled — edit what differs')}};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -1982,7 +2051,7 @@ function wardFill(){
 <div class="row"><span class="meta">${c.unit?esc(c.unit)+' · ':''}Bed ${esc(c.bed||'–')}${day?' · Day '+day:''}</span><span class="sp"></span>${stChip(c.status)}</div>
 <h3>${esc(c.name)} <span class="meta">${esc(c.age||'')}${esc((c.sex||'')[0]||'')}</span></h3>
 <div class="meta">${esc(c.dx||'')}</div>
-<div>${riskTags(c.risk)}</div>
+<div>${riskTags(c.risk)}${c.hxNeed&&hxDone(c)<HX.length?`<span class="tag" style="background:var(--acs);color:var(--ac)">📝 History ${hxDone(c)}/${HX.length}</span>`:''}</div>
 <div class="sum">${esc(c.summary||'No summary yet')}</div>
 ${meds.length?`<div class="meta">${esc(meds.map(m=>m.n+' '+doseTxt(m)+' '+m.f).join(' · '))}</div>`:''}
 ${c.status==='discharged'?`<div class="ok">Discharged ${esc(fD(c.dischargedOn))}</div>`:ln?.date===T()?`<div class="ok">✓ Today's note by ${esc(dname(ln.by)||'—')}</div>`:`<div class="warn">No note today${ln?.date?' · last '+esc(fD(ln.date)):''}</div>`}
@@ -2017,14 +2086,14 @@ function caseFill(){
 ${sup?.phone?`<a class="btn wa" href="${esc(waUrl(sup.phone,txt))}" target="_blank" rel="noopener">WhatsApp ${esc(sup.name)}</a>`:''}
 ${res?.phone&&res.id!==(myId())?`<a class="btn wa" href="${esc(waUrl(res.phone,txt))}" target="_blank" rel="noopener">WhatsApp ${esc(res.name)}</a>`:''}
 <a class="btn wa" href="${esc(waUrl('',txt))}" target="_blank" rel="noopener">Share to a group</a>
-<button class="btn" data-a="copy" data-t="case">Copy</button><button class="btn" data-a="editCase">Edit case</button></div></div>
+<button class="btn" data-a="copy" data-t="case">Copy</button><button class="btn" data-a="editCase">Edit case</button>${hxDone(c)<HX.length?`<button class="btn" data-a="hxOpen" data-s="${Math.max(0,HX.findIndex(s=>!s.f.some(([k])=>(c.hist||{})[k])))}">📝 Admission history ${hxDone(c)}/${HX.length}</button>`:''}</div></div>
 `;
   const kpn=(c.consults||[]).filter(k=>k.status==='pending').length;
-  const TABS=[['notes','Notes · '+ns.length],['meds','Meds · '+act.length],['kons','Consults'+(kpn?' · '+kpn+' ⏳':'')],['scores','Scores'+((c.scores||[]).length?' · '+(c.scores||[]).length:'')],['nur','Nursing'+(nurAlerts(id,c).length?' · 🔴'+nurAlerts(id,c).length:'')],['cds','Guide (CDS)'],['profile','Profile']];
+  const TABS=[['notes','Notes · '+ns.length],['meds','Meds · '+act.length],['kons','Consults'+(kpn?' · '+kpn+' ⏳':'')],['scores','Scores'+((c.scores||[]).length?' · '+(c.scores||[]).length:'')],['nur','Nursing'+(nurAlerts(id,c).length?' · 🔴'+nurAlerts(id,c).length:'')],['hx','History'+(hxDone(c)?' · '+hxDone(c)+'/'+HX.length:'')],['cds','Guide (CDS)'],['profile','Profile']];
   const tab=S.ctab||'notes';
   const P={meds:`<div class="panel"><div class="row"><h2 style="margin:0">Current medications</h2><span class="sp"></span><button class="btn pr sm" data-a="addMed">+ Add drug</button></div>
 ${act.length?`<div class="scroll"><table class="stack"><thead><tr><th>Drug</th><th>Dose</th><th>Frequency</th><th>Route</th><th>Started</th><th>Duration</th><th></th></tr></thead><tbody>${act.map(medRow).join('')}</tbody></table></div>`:'<p class="muted">No active medications.</p>'}
-${old.length?`<details><summary class="muted" style="cursor:pointer;padding:8px 0">Stopped medications (${old.length})</summary><table class="stack"><thead><tr><th>Drug</th><th>Dose</th><th>Frequency</th><th>Route</th><th>Started</th><th>Duration</th><th></th></tr></thead><tbody>${old.map(medRow).join('')}</tbody></table></details>`:''}</div>`,cds:glPanel(id,c),nur:nurHistPanel(id,c,false),kons:consultsPanel(id,c),scores:scoresPanel(id,c),notes:`<div class="panel"><div class="row"><h2 style="margin:0">Progress notes</h2><span class="sp"></span><input type="date" id="jump" value="${esc(sel)}" style="max-width:180px" aria-label="Go to date"></div>
+${old.length?`<details><summary class="muted" style="cursor:pointer;padding:8px 0">Stopped medications (${old.length})</summary><table class="stack"><thead><tr><th>Drug</th><th>Dose</th><th>Frequency</th><th>Route</th><th>Started</th><th>Duration</th><th></th></tr></thead><tbody>${old.map(medRow).join('')}</tbody></table></details>`:''}</div>`,cds:glPanel(id,c),hx:hxPanel(id,c),nur:nurHistPanel(id,c,false),kons:consultsPanel(id,c),scores:scoresPanel(id,c),notes:`<div class="panel"><div class="row"><h2 style="margin:0">Progress notes</h2><span class="sp"></span><input type="date" id="jump" value="${esc(sel)}" style="max-width:180px" aria-label="Go to date"></div>
 <div class="dstrip" style="margin:10px 0">${(ns.some(x=>x.date===T())?[]:[{date:T(),none:1}]).concat(ns).map(x=>`<button class="chip ${x.date===sel?'on':''}" data-a="selD" data-d="${esc(x.date)}">${x.date===T()?'Today':esc(fD(x.date))}${x.none?' · empty':''}</button>`).join('')}</div>
 ${n?noteView(n,ml):`<div class="empty"><p>No note for ${esc(fDW(sel))}.</p><button class="btn pr" data-a="note" data-d="${esc(sel)}">Write note for this day</button>${ml.length?`<div class="sec">Medication changes</div>${ml.map(x=>`<div>${esc(x.t)}</div>`).join('')}`:''}</div>`}</div>`,profile:`<div class="panel"><h2>Background</h2><div class="note"><dl>
 <dt>Admitted</dt><dd>${esc(fDW(c.admitted))}${c.legal?' · '+esc(c.legal):''}</dd>
@@ -2169,7 +2238,7 @@ function route(){
 }
 
 /* ---------- modals ---------- */
-function modal(html,key){ $('#modal').innerHTML=`<div class="ov" data-a="bg"><div class="md" role="dialog" aria-modal="true"><div class="mdbar"><button type="button" class="mdx" data-a="mdExit" aria-label="Close · خروج">✕</button></div>${html}</div></div>`;S.mkey=key||null;S.mdirty=false;
+function modal(html,key){ $('#modal').innerHTML=`<div class="ov" data-a="bg"><div class="md" role="dialog" aria-modal="true"><div class="mdbar"><button type="button" class="mdx" data-a="mdExit" aria-label="Close · خروج">✕</button></div>${html}</div></div>`;S.mkey=key||null;S.mdirty=false;S.mexit=false;
   if(key){const dr=LS.get('pw.draft.'+key,null);if(dr)S.mdirty=true;if(dr)Object.entries(dr).forEach(([i,v])=>{const e=document.getElementById(i);if(!e)return;if(e.type==='checkbox')e.checked=v;else e.value=v});}
   $('#modal').querySelector('input:not([type=checkbox]),select,textarea')?.focus({preventScroll:true});
 }
@@ -2232,7 +2301,8 @@ async function saveCase(id){
     c.meds=meds;c.medLog=log}
   if(sum!==(old.summary||'')){c.summaryAt=now;c.summaryBy=myId()}
   if(st==='discharged'&&old.status!=='discharged')c.dischargedOn=T();
-  if(await put('cases/'+nid_,c)){LS.del('pw.draft.case-'+(id||'new'));S.cf=null;closeModal();toast('Case saved');if(!id)location.hash='case-'+nid_}
+  if(!id)c.hxNeed=true;
+  if(await put('cases/'+nid_,c)){LS.del('pw.draft.case-'+(id||'new'));S.cf=null;closeModal();toast('Case saved');if(!id){location.hash='case-'+nid_;setTimeout(()=>hxForm(nid_,0),350)}}
 }
 
 function noteForm(date){
@@ -2328,7 +2398,7 @@ async function saveDrug(id){const n=v('g-n');if(!n)return toast('Name required')
 /* ---------- actions ---------- */
 const A={
   go:b=>{location.hash=b.dataset.h},
-  bg:(b,e)=>{if(e.target===b)mdExit()},close:mdExit,mdExit,mdqStay:()=>$('#modal .mdq')?.remove(),mdqDrop:()=>{if(S.mkey)LS.del('pw.draft.'+S.mkey);closeModal()},mdqSave:()=>{$('#modal .mdq')?.remove();mdSaveBtn()?.click()},
+  bg:(b,e)=>{if(e.target===b)mdExit()},close:mdExit,mdExit,mdqStay:()=>$('#modal .mdq')?.remove(),mdqDrop:()=>{if(S.mkey)LS.del('pw.draft.'+S.mkey);closeModal()},mdqSave:()=>{$('#modal .mdq')?.remove();S.mexit=true;mdSaveBtn()?.click()},
   flt:b=>{S.filter=b.dataset.k;wardFill()},
   dcls:b=>{S.dc=b.dataset.k;drugsFill()},
   newCase:()=>caseForm(),editCase:()=>caseForm(S.cid),saveCase:b=>saveCase(b.dataset.id),
@@ -2376,7 +2446,7 @@ const A={
   demoOn:()=>{S.demo=makeDemo();S.shell='';route()},
   demoOff:()=>{S.demo=null;S.shell='';route()},
 };
-Object.assign(A,NA,VA,PA);
+Object.assign(A,NA,VA,PA,HA);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='bg'&&e.target!==b)return;const f=A[b.dataset.a];if(f){if(b.tagName!=='A'||b.dataset.a==='go')e.preventDefault();f(b,e)}});
 addEventListener('hashchange',route);
 
