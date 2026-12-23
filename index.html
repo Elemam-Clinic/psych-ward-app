@@ -115,6 +115,11 @@ tr.off td{color:var(--mu)}
 #lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto}.lk-in{width:min(340px,100%);text-align:center}.lk-logo{width:92px;height:92px;border-radius:50%;background:#fdf9f5 padding-box,conic-gradient(from 200deg,#efb48f,#e9a0b0,#b9a0d6,#8fb3da,#a9d0c8,#efb48f) border-box;border:4px solid transparent;box-shadow:0 6px 22px #9a86c633}.lk-name{font-weight:700;margin:8px 0 14px;color:var(--mu)}.lk-t{font-size:20px;font-weight:700}.lk-t small{display:block;font-size:14px;font-weight:400;color:var(--mu);margin-top:2px}.lk-p{font-size:14px;margin:8px 0 0}.lk-dots{display:flex;gap:14px;justify-content:center;margin:20px 0 6px}.lk-dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--pri)}.lk-dots i.on{background:var(--pri)}.lk-dots.bad i{border-color:var(--ac)}.lk-msg{min-height:22px;color:var(--ac);font-size:14px;margin-bottom:8px}.lk-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;justify-items:center}.lk-pad button{width:72px;height:72px;border-radius:50%;border:1px solid var(--ln);background:var(--pn);color:var(--ink);font-size:26px;font-weight:600;cursor:pointer}.lk-pad button:disabled{opacity:.4}.lk-pad .lk-txt{border:0;background:none;font-size:16px;color:var(--mu)}.lk-pad .lk-bio{font-size:24px;line-height:1}.lk-bio small{display:block;font-size:10px;color:var(--mu)}.lk-face{width:100%;min-height:60px;font-size:18px;flex-direction:column;gap:0;margin:16px 0 4px}.lk-face small{font-size:13px;font-weight:400;opacity:.9}.lk-forgot{margin-top:18px;background:none;border:0;color:var(--mu);text-decoration:underline;font-size:14px;cursor:pointer;min-height:44px}
 .aibox{border:1px solid light-dark(#d9cfe9,#3a3352);background:light-dark(#f1ecf7,#221e30);border-radius:12px;padding:12px;margin:8px 0 14px}.btn.ai{background:light-dark(#6e5aa8,#5a4a90);color:#fff;border-color:light-dark(#6e5aa8,#5a4a90)}.btn.rec{background:#dc2626!important;color:#fff!important}
 .wc-ring{background:#fdf9f5 padding-box,conic-gradient(from 200deg,#efb48f,#e9a0b0,#b9a0d6,#8fb3da,#a9d0c8,#efb48f) border-box;border:5px solid transparent;box-shadow:0 8px 28px #9a86c633!important}
+#vm{position:fixed;z-index:60;display:none;gap:4px}#vm button{width:36px;height:36px;min-height:36px;border-radius:50%;border:1px solid var(--ln);background:var(--pn);color:var(--ink);font-size:17px;padding:0;box-shadow:0 2px 8px #0002;cursor:pointer}#vm button.rec{background:#c0392b;color:#fff;border-color:#c0392b;animation:vmp 1.2s infinite}
+@keyframes vmp{0%{box-shadow:0 0 0 0 #c0392b88}70%{box-shadow:0 0 0 10px #c0392b00}100%{box-shadow:0 0 0 0 #c0392b00}}
+.vm-f{padding-inline-end:48px!important}
+#view::after{content:'';display:block;height:70px}
+#qadd{position:fixed;z-index:40;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;border:0;border-radius:28px;padding:12px 18px;min-height:52px;font-size:16px;color:#fff;background:linear-gradient(120deg,var(--hd),#6e5aa8);box-shadow:0 6px 20px #4a3f6655;cursor:pointer}#qadd span{font-size:20px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -634,27 +639,699 @@ async function scSave(sid){const sc=SCALES.find(x=>x.id===sid);const c=D().cases
   if(sc.risk==='suicide'){const O=['None','Low','Moderate','High'];const lvl=a[3]||a[4]||a[5]?'High':a[2]?'Moderate':a[0]||a[1]?'Low':'None';if(O.indexOf(lvl)>O.indexOf(c.risk?.suicide||'None'))patch.risk={...(c.risk||{}),suicide:lvl}}
   if(isNurse()){if(await put('nursing/'+S.cid+'/'+T(),{['sc|'+rec.id]:rec},true)){closeModal();toast(sc.t+': '+t+' — '+b.split(' — ')[0])}return}
   if(await put('cases/'+S.cid,patch,true)){closeModal();toast(sc.t+': '+t+' — '+b.split(' — ')[0])}}
-/* ---------- mixed Arabic/English medical dictation ---------- */
-const MED_TERMS={'هيماتوريا':'hematuria','هيماتيميسيس':'hematemesis','ميلينا':'melena','انيميا':'anemia','ديليوجن':'delusion','ديلوجن':'delusion','ديليوجنز':'delusions','ديلوجنز':'delusions','هالوسينيشن':'hallucination','هلوسينيشن':'hallucination','هالوسينيشنز':'hallucinations','اوديتوري هالوسينيشن':'auditory hallucination','فيجوال هالوسينيشن':'visual hallucination','بارانويد':'paranoid','بارانويا':'paranoia','سكيزوفرينيا':'schizophrenia','شيزوفرينيا':'schizophrenia','سكيزوافكتيف':'schizoaffective','بايبولر':'bipolar','بيبولار':'bipolar','بايبولار':'bipolar','مانيا':'mania','هايبومانيا':'hypomania','ميكسد فيتشرز':'mixed features','ديبريشن':'depression','ميجور ديبريشن':'major depression','انكزايتي':'anxiety','انزايتي':'anxiety','بانيك اتاك':'panic attack','بانيك':'panic','او سي دي':'OCD','بي تي اس دي':'PTSD','سايكوسيس':'psychosis','سايكوتك':'psychotic','فيرست ابيسود':'first episode','كاتاتونيا':'catatonia','ديليريوم':'delirium','ديمنشيا':'dementia','ادكشن':'addiction','ويذدرول':'withdrawal','ويذدراول':'withdrawal','اوفر دوز':'overdose','اوفردوز':'overdose','سوسايدال ايديشن':'suicidal ideation','سوسايدال':'suicidal','سوسايد':'suicide','انسايت':'insight','جادجمنت':'judgement','اجيتيشن':'agitation','اجيتيتد':'agitated','انسومنيا':'insomnia','تريمور':'tremor','ريجيديتي':'rigidity','اكاثيجيا':'akathisia','اكاثيزيا':'akathisia','ديستونيا':'dystonia','تارديف ديسكاينيزيا':'tardive dyskinesia','اي بي اس':'EPS','ان ام اس':'NMS','سيروتونين سيندروم':'serotonin syndrome','فيفر':'fever','تاكيكارديا':'tachycardia','هايبرتنشن':'hypertension','هايبوتنشن':'hypotension','ديابيتس':'diabetes','هايبوثايرويد':'hypothyroidism','هايبرثايرويد':'hyperthyroidism','سي بي سي':'CBC','سي ار بي':'CRP','ليفر فانكشن':'liver function','كيدني فانكشن':'kidney function','كرياتينين':'creatinine','تي اس اتش':'TSH','اي سي جي':'ECG','كيو تي سي':'QTc','سي تي':'CT','ام ار اي':'MRI','اي اي جي':'EEG','جي سي اس':'GCS','فايتلز':'vitals','دوز':'dose','تابلت':'tablet','امبول':'ampoule','اي ام':'IM','اي في':'IV','ستات':'STAT','بي ار ان':'PRN','ديسشارج':'discharge','فولو اب':'follow-up','كونسلت':'consult','كومبلاينس':'compliance','ادهيرنس':'adherence','سايد افكت':'side effect','سايد افكتس':'side effects','ريلابس':'relapse','ريميشن':'remission','تريتمنت ريزيستانت':'treatment-resistant','كونفيوجن':'confusion','ديسورينتيد':'disoriented','اورينتيد':'oriented','سيجر':'seizure','سيزر':'seizure','ابيليبسي':'epilepsy','ستروك':'stroke','هيد انجري':'head injury','بريجنانت':'pregnant','بريجنانسي':'pregnancy','ليثيوم':'lithium','كلوزابين':'clozapine','اولانزابين':'olanzapine','ريسبيريدون':'risperidone','هالوبيريدول':'haloperidol','كويتيابين':'quetiapine','اريبيبرازول':'aripiprazole','ديباكين':'Depakine','فالبروات':'valproate','كاربامازيبين':'carbamazepine','تيجريتول':'Tegretol','لاموتريجين':'lamotrigine','سيرترالين':'sertraline','فلوكستين':'fluoxetine','فلوكسيتين':'fluoxetine','استالوبرام':'escitalopram','ميرتازابين':'mirtazapine','لورازيبام':'lorazepam','ديازيبام':'diazepam','كلونازيبام':'clonazepam','زولام':'Zolam','باركينول':'Parkinol','بيبيريدين':'biperiden','اكينيتون':'Akineton','ترامادول':'tramadol','هيروين':'heroin','كانابيس':'cannabis','اي سي تي':'ECT'};
+/* ---------- mixed Egyptian Arabic + English medical dictation ----------
+   Doctors speak Arabic with English medical terms; speech-to-text writes those terms in Arabic letters.
+   medNorm() turns them back into English: exact match first, then a consonant "skeleton" match that
+   tolerates spelling variants (ث/س/ص, ق/ك, ط/ت, vowel letters, doubled letters), Arabic prefixes
+   (و ف ب ل ال) and English plurals (ـز). Short words only match exactly. */
+const MT_SRC=`persecution=بيرسكيوشن|بيرسيكيوشن|بيرسيكيوجن
+of=اوف
+poor=بور
+partial=بارشيال
+fair=فير
+and=اند
+with=ويذ
+without=ويذاوت
+non-compliant=نون كومبلاينت
+non-compliance=نون كومبلاينس
+hematuria=هيماتوريا
+hematemesis=هيماتيميسيس
+melena=ميلينا
+anemia=انيميا
+delusion=ديليوجن|ديلوجن
+delusions=ديليوجنز|ديلوجنز
+hallucination=هالوسينيشن|هلوسينيشن
+hallucinations=هالوسينيشنز
+auditory hallucination=اوديتوري هالوسينيشن
+visual hallucination=فيجوال هالوسينيشن
+paranoid=بارانويد
+paranoia=بارانويا
+schizophrenia=سكيزوفرينيا|شيزوفرينيا
+schizoaffective=سكيزوافكتيف
+bipolar=بايبولر|بيبولار|بايبولار
+mania=مانيا
+hypomania=هايبومانيا
+mixed features=ميكسد فيتشرز
+depression=ديبريشن
+major depression=ميجور ديبريشن
+anxiety=انكزايتي|انزايتي
+panic attack=بانيك اتاك
+panic=بانيك
+OCD=او سي دي
+PTSD=بي تي اس دي
+psychosis=سايكوسيس
+psychotic=سايكوتك
+first episode=فيرست ابيسود
+catatonia=كاتاتونيا
+delirium=ديليريوم
+dementia=ديمنشيا
+addiction=ادكشن
+withdrawal=ويذدرول|ويذدراول
+overdose=اوفر دوز|اوفردوز
+suicidal ideation=سوسايدال ايديشن
+suicidal=سوسايدال
+suicide=سوسايد
+insight=انسايت
+judgement=جادجمنت
+agitation=اجيتيشن
+agitated=اجيتيتد
+insomnia=انسومنيا
+tremor=تريمور
+rigidity=ريجيديتي
+akathisia=اكاثيجيا|اكاثيزيا
+dystonia=ديستونيا
+tardive dyskinesia=تارديف ديسكاينيزيا
+EPS=اي بي اس
+NMS=ان ام اس
+serotonin syndrome=سيروتونين سيندروم
+fever=فيفر
+tachycardia=تاكيكارديا
+hypertension=هايبرتنشن
+hypotension=هايبوتنشن
+diabetes=ديابيتس
+hypothyroidism=هايبوثايرويد
+hyperthyroidism=هايبرثايرويد
+CBC=سي بي سي
+CRP=سي ار بي
+liver function=ليفر فانكشن
+kidney function=كيدني فانكشن
+creatinine=كرياتينين
+TSH=تي اس اتش
+ECG=اي سي جي
+QTc=كيو تي سي
+CT=سي تي
+MRI=ام ار اي
+EEG=اي اي جي
+GCS=جي سي اس
+vitals=فايتلز
+dose=دوز
+tablet=تابلت
+ampoule=امبول
+IM=اي ام
+IV=اي في
+STAT=ستات
+PRN=بي ار ان
+discharge=ديسشارج
+follow-up=فولو اب
+consult=كونسلت
+compliance=كومبلاينس
+adherence=ادهيرنس
+side effect=سايد افكت
+side effects=سايد افكتس
+relapse=ريلابس
+remission=ريميشن
+treatment-resistant=تريتمنت ريزيستانت
+confusion=كونفيوجن
+disoriented=ديسورينتيد
+oriented=اورينتيد
+seizure=سيجر|سيزر
+epilepsy=ابيليبسي
+stroke=ستروك
+head injury=هيد انجري
+pregnant=بريجنانت
+pregnancy=بريجنانسي
+lithium=ليثيوم
+clozapine=كلوزابين
+olanzapine=اولانزابين
+risperidone=ريسبيريدون
+haloperidol=هالوبيريدول
+quetiapine=كويتيابين
+aripiprazole=اريبيبرازول
+Depakine=ديباكين
+valproate=فالبروات
+carbamazepine=كاربامازيبين
+Tegretol=تيجريتول
+lamotrigine=لاموتريجين
+sertraline=سيرترالين
+fluoxetine=فلوكستين|فلوكسيتين
+escitalopram=استالوبرام
+mirtazapine=ميرتازابين
+lorazepam=لورازيبام
+diazepam=ديازيبام
+clonazepam=كلونازيبام
+Zolam=زولام
+Parkinol=باركينول
+biperiden=بيبيريدين
+Akineton=اكينيتون
+tramadol=ترامادول
+heroin=هيروين
+cannabis=كانابيس
+ECT=اي سي تي
+psychosis=سايكوز|سايكوسز|سيكوسيس|سيكوز
+psychotic features=سايكوتك فيتشرز|سايكوتيك فيتشرز
+psychotic=سايكوتيك|سيكوتك
+disorganized thinking=ديس اورجانيزد ثينكينج|ديساورجانيزد ثينكينج|ديس اورجنايزد ثينكنج
+disorganized speech=ديس اورجانيزد سبيتش|ديساورجانيزد سبيتش
+disorganized behavior=ديس اورجانيزد بيهيفيور|ديساورجانيزد بيهيفيور
+disorganized=ديس اورجانيزد|ديساورجانيزد|ديس اورجنايزد
+thought disorder=ثوت ديسوردر|ثوت دس اوردر
+formal thought disorder=فورمال ثوت ديسوردر
+thought insertion=ثوت انسيرشن
+thought broadcasting=ثوت برودكاستنج
+thought withdrawal=ثوت ويذدرول
+thought block=ثوت بلوك
+loosening of association=لوزنينج اوف اسوسييشن|لوزنج اوف اسوسيشن
+flight of ideas=فلايت اوف ايدياز|فلايت اوف ايديز
+pressure of speech=بريشر اوف سبيتش
+circumstantiality=سيركمستانشياليتي
+tangentiality=تانجينشياليتي
+perseveration=بيرسيفيريشن
+neologism=نيولوجيزم
+word salad=ورد سالاد
+poverty of speech=بوفرتي اوف سبيتش
+negative symptoms=نيجاتيف سيمبتومز|نيجاتف سمبتمز
+positive symptoms=بوزيتيف سيمبتومز|بوزتف سمبتمز
+symptoms=سيمبتومز|سمبتمز
+blunted affect=بلانتد افيكت|بلنتد افكت
+flat affect=فلات افيكت|فلات افكت
+affect=افيكت|افكت
+mood=مود
+euthymic=يوثايميك
+dysphoric=ديسفوريك
+irritable=ايريتابل
+irritability=ايريتابيليتي
+euphoric=يوفوريك
+elated=ايليتد
+anhedonia=انهيدونيا
+avolition=افوليشن
+apathy=اباثي
+alogia=الوجيا
+grandiose=جرانديوز
+grandiosity=جرانديوزيتي
+delusion of persecution=ديلوجن اوف بيرسكيوشن
+persecutory delusion=بيرسيكيوتوري ديلوجن|بيرسكيوتري ديلوجن
+persecutory=بيرسيكيوتوري|بيرسكيوتري
+delusion of reference=ديلوجن اوف ريفيرنس
+reference=ريفيرنس|رفرنس
+jealousy=جيلاسي
+delusional=ديلوجنال|ديليوجنال
+command hallucination=كوماند هالوسينيشن|كوماند هلوسينيشن
+auditory=اوديتوري
+visual=فيجوال|فيجوول
+tactile=تاكتايل
+olfactory=اولفاكتوري
+illusion=اليوجن|الوجن
+derealization=ديرياليزيشن
+depersonalization=ديبيرسوناليزيشن
+obsession=اوبسيشن|ابسيشن
+obsessions=اوبسيشنز
+compulsion=كومبلجن|كمبلشن
+compulsions=كومبلجنز
+phobia=فوبيا
+social phobia=سوشيال فوبيا
+generalized anxiety disorder=جنرالايزد انكزايتي ديسوردر
+somatization=سوماتيزيشن
+conversion=كونفيرجن|كونفرشن
+dissociative=ديسوسياتيف|ديسوشيتف
+dissociation=ديسوسييشن
+personality disorder=بيرسوناليتي ديسوردر|برسنالتي ديسوردر
+borderline=بوردرلاين
+antisocial=انتي سوشيال|انتيسوشيال
+histrionic=هيستريونيك
+narcissistic=نارسيسيستيك
+schizoid=سكيزويد
+schizotypal=سكيزوتايبال
+substance use disorder=سابستانس يوز ديسوردر
+substance=سابستانس
+alcohol=الكوهول
+opioid=اوبيويد
+opioids=اوبيويدز
+opioid withdrawal=اوبيويد ويذدرول
+methadone=ميثادون
+buprenorphine=بيوبرينورفين
+naltrexone=نالتريكسون
+amphetamine=امفيتامين
+methamphetamine=ميثامفيتامين|ميث
+cocaine=كوكايين
+benzodiazepine=بنزوديازيبين|بنزو
+benzodiazepines=بنزوديازيبينز
+pregabalin=بريجابالين|ليريكا
+Lyrica=ليريكا
+strox=ستروكس
+voodoo=فودو
+craving=كريفينج
+intoxication=انتوكسيكيشن
+tolerance=تولرانس
+detox=ديتوكس
+dependence=ديبيندنس
+mental state examination=مينتال ستيت اكزامينيشن
+MSE=ام اس اي
+eye contact=اي كونتاكت
+rapport=رابور
+psychomotor retardation=سايكوموتور ريتارديشن
+psychomotor agitation=سايكوموتور اجيتيشن
+psychomotor=سايكوموتور
+retardation=ريتارديشن
+orientation=اورينتيشن
+memory=ميموري
+concentration=كونسنتريشن
+attention=اتينشن
+cognitive=كوجنيتيف
+cognition=كوجنيشن
+abstract thinking=ابستراكت ثينكينج
+poor insight=بور انسايت
+partial insight=بارشيال انسايت
+good insight=جود انسايت
+self-harm=سيلف هارم
+deliberate self-harm=ديليبريت سيلف هارم
+suicidal attempt=سوسايدال اتيمبت
+suicidal thoughts=سوسايدال ثوتس
+homicidal=هوميسايدال
+violence=فايولنس
+aggression=اجريشن
+aggressive=اجريسيف
+hostile=هوستايل
+impulsive=امبالسيف
+impulsivity=امبالسيفيتي
+risk assessment=ريسك اسيسمنت
+risk=ريسك
+low risk=لو ريسك
+high risk=هاي ريسك
+observation=اوبزرفيشن
+one to one=وان تو وان
+restraint=ريسترينت
+seclusion=سيكلوجن
+rapid tranquilization=رابيد ترانكويلايزيشن
+involuntary=انفولنتري
+voluntary=فولنتري
+admission=ادميشن
+admitted=ادميتد
+discharged=ديسشارجد
+history=هيستوري
+past history=باست هيستوري
+family history=فاميلي هيستوري
+positive family history=بوزيتيف فاميلي هيستوري
+drug history=دراج هيستوري
+complaint=كومبلينت
+chief complaint=تشيف كومبلينت
+onset=اونسيت
+acute=اكيوت
+chronic=كرونيك
+insidious=انسيديوس
+gradual=جرادشوال
+sudden=سادن
+course=كورس
+episode=ابيسود|ايبيسود
+episodes=ابيسودز
+first episode psychosis=فيرست ابيسود سايكوسيس
+recurrent=ريكارنت
+manic episode=مانيك ابيسود
+manic=مانيك
+depressive episode=ديبريسيف ابيسود
+depressive=ديبريسيف
+mixed episode=ميكسد ابيسود
+severe=سيفير
+moderate=موديريت
+mild=مايلد
+treatment-resistant schizophrenia=تريتمنت ريزيستانت سكيزوفرينيا
+negative=نيجاتيف
+positive=بوزيتيف
+postpartum=بوست بارتم
+puerperal psychosis=بيوربيرال سايكوسيس
+ADHD=اي دي اتش دي
+autism=اوتيزم
+intellectual disability=انتيليكتشوال ديسابيليتي
+mental retardation=مينتال ريتارديشن
+eating disorder=ايتينج ديسوردر
+anorexia=انوريكسيا
+bulimia=بوليميا
+sleep=سليب
+appetite=ابيتايت
+weight loss=ويت لوس
+weight gain=ويت جين
+libido=ليبيدو
+sexual dysfunction=سيكشوال ديسفانكشن
+galactorrhea=جالاكتوريا
+amenorrhea=امينوريا
+hyperprolactinemia=هايبربرولاكتينيميا
+prolactin=برولاكتين
+sedation=سيديشن
+sedated=سيديتد
+drowsy=دراوزي
+drowsiness=دراوزينس
+dizziness=ديزينس
+constipation=كونستيبيشن
+hypersalivation=هايبرساليفيشن
+drooling=درولينج
+parkinsonism=باركنسونيزم
+extrapyramidal=اكسترابيراميدال
+extrapyramidal side effects=اكسترابيراميدال سايد افكتس
+neuroleptic malignant syndrome=نيوروليبتيك ماليجنانت سيندروم
+metabolic syndrome=ميتابوليك سيندروم
+agranulocytosis=اجرانيولوسايتوسيس
+neutropenia=نيوتروبينيا
+myocarditis=مايوكارديتس
+QT prolongation=كيو تي برولونجيشن
+hyponatremia=هايبوناتريميا
+hypokalemia=هايبوكاليميا
+toxicity=توكسيسيتي
+lithium toxicity=ليثيوم توكسيسيتي
+lithium level=ليثيوم ليفل
+level=ليفل
+serum=سيرم
+diaphragmatic hernia=دايافراجماتيك هيرنيا|ده فراجماتيك هيرنيا|دايفراجماتيك هيرنيا|ديافراجماتيك هيرنيا
+diaphragmatic=دايافراجماتيك|ده فراجماتيك|دايفراجماتيك|ديافراجماتيك|فراجماتيك
+hernia=هيرنيا
+inguinal hernia=انجوينال هيرنيا
+hiatus hernia=هاياتس هيرنيا
+appendicitis=ابينديسايتس
+cholecystitis=كوليسيستايتس
+pancreatitis=بانكرياتايتس
+hepatitis=هيباتايتس
+cirrhosis=سيروسيس
+jaundice=جونديس
+ascites=اسايتس
+GIT bleeding=جي اي تي بليدينج
+bleeding=بليدينج
+vomiting=فوميتينج
+nausea=نوزيا
+diarrhea=دايريا|دياريا
+abdominal pain=ابدومينال بين
+chest pain=تشيست بين
+dyspnea=ديسبنيا
+shortness of breath=شورتنس اوف بريث
+pneumonia=نيومونيا
+aspiration pneumonia=اسبيريشن نيومونيا
+asthma=ازما|استما
+COPD=سي او بي دي
+pulmonary embolism=بالموناري امبوليزم
+DVT=دي في تي
+heart failure=هارت فيلير
+myocardial infarction=مايوكارديال انفاركشن
+MI=ام اي
+arrhythmia=اريثميا
+atrial fibrillation=اتريال فيبريليشن
+bradycardia=برادي كارديا|براديكارديا
+palpitations=بالبيتيشنز
+syncope=سينكوبي
+hypoglycemia=هايبوجلايسيميا
+hyperglycemia=هايبرجلايسيميا
+DKA=دي كي اي
+renal failure=رينال فيلير
+AKI=اي كي اي
+CKD=سي كي دي
+UTI=يو تي اي
+urinary retention=يورينري ريتينشن
+retention=ريتينشن
+dehydration=ديهايدريشن
+sepsis=سيبسيس
+infection=انفيكشن
+headache=هيداك
+migraine=مايجرين
+meningitis=مينينجايتس
+encephalitis=انسيفالايتس
+encephalopathy=انسيفالوباثي
+hepatic encephalopathy=هيباتيك انسيفالوباثي
+Wernicke=فيرنيكي|ويرنيكي
+Korsakoff=كورساكوف
+thiamine=ثيامين
+neuropathy=نيوروباثي
+hemiplegia=هيميبليجيا
+TB=تي بي
+HIV=اتش اي في
+HCV=اتش سي في
+HBV=اتش بي في
+obesity=اوبيسيتي
+fracture=فراكتشر
+trauma=تروما
+burn=بيرن
+cellulitis=سيليولايتس
+abscess=ابسيس
+blood pressure=بلود بريشر
+pulse=بالس
+heart rate=هارت ريت
+respiratory rate=ريسبيراتوري ريت
+temperature=تيمبريتشر
+saturation=ساتشوريشن|ساتيوريشن
+oxygen=اوكسيجين
+random blood sugar=راندوم بلود شوجر
+blood sugar=بلود شوجر
+RBS=ار بي اس
+HbA1c=اتش بي ايه وان سي
+lipid profile=ليبيد بروفايل
+urea=يوريا
+sodium=صوديوم|سوديوم
+potassium=بوتاسيوم
+calcium=كالسيوم
+magnesium=ماغنيسيوم|ماجنيسيوم
+ALT=اي ال تي
+AST=اي اس تي
+bilirubin=بيليروبين
+albumin=البيومين
+hemoglobin=هيموجلوبين
+WBC=دبليو بي سي|دبل يو بي سي
+platelets=بلاتليتس
+ANC=اي ان سي
+INR=اي ان ار
+CK=سي كي
+CPK=سي بي كي
+ammonia=امونيا
+urine drug screen=يورين دراج سكرين
+drug screen=دراج سكرين
+urine analysis=يورين اناليسيس
+ultrasound=التراساوند|الترا ساوند
+abdominal ultrasound=ابدومينال التراساوند
+chest X-ray=تشيست اكس راي
+X-ray=اكس راي
+CT brain=سي تي برين
+MRI brain=ام ار اي برين
+echo=ايكو
+investigations=انفيستيجيشنز
+labs=لابز
+normal=نورمال
+abnormal=ابنورمال
+high=هاي
+elevated=اليفيتد
+diagnosis=دايجنوسيس|دياجنوسيس
+differential diagnosis=ديفرينشيال دايجنوسيس
+provisional diagnosis=بروفيجنال دايجنوسيس
+comorbid=كوموربيد
+comorbidity=كوموربيديتي
+plan=بلان
+management=مانجمنت|ماناجمنت
+treatment=تريتمنت
+medication=ميديكيشن
+medications=ميديكيشنز
+psychotherapy=سايكوثيرابي
+CBT=سي بي تي
+psychoeducation=سايكوايديوكيشن
+family therapy=فاميلي ثيرابي
+antipsychotic=انتي سايكوتيك|انتيسايكوتك
+antipsychotics=انتي سايكوتيكس
+antidepressant=انتي ديبريسانت|انتيديبريسنت
+antidepressants=انتي ديبريسانتس
+mood stabilizer=مود ستابلايزر
+mood stabilizers=مود ستابلايزرز
+anticholinergic=انتي كولينيرجيك
+depot=ديبو
+long-acting injectable=لونج اكتينج انجكتابل
+LAI=ال اي اي
+increase=انكريس
+decrease=ديكريس
+taper=تيبر
+titrate=تايتريت
+titration=تايتريشن
+stop=ستوب
+start=ستارت
+continue=كونتينيو
+shift to=شيفت تو
+augmentation=اوجمينتيشن
+once daily=وانس ديلي
+twice daily=تو ايس ديلي
+at night=ات نايت
+morning=مورنينج
+mg=مللي|ملي|مجم|ملجم|ميلي جرام
+micrograms=ميكروجرام
+tablets=تابلتس
+injection=انجيكشن
+ampoules=امبولز
+syrup=سيرب
+drops=دروبس
+olanzapine=اولانزبين|اولنزابين|اولانزابيين
+risperidone=ريسبريدون|رسبيريدون|ريسبيريدال|ريسبردال
+Risperdal=ريسبردال
+paliperidone=باليبيريدون
+Invega=انفيجا
+Xeplion=زيبليون
+haloperidol=هالوبريدول|هالدول
+Haldol=هالدول
+haloperidol decanoate=هالوبيريدول ديكانوات
+fluphenazine=فلوفينازين
+Modecate=موديكيت
+chlorpromazine=كلوربرومازين
+Neurazine=نيورازين
+quetiapine=كويتابين|سيروكويل
+Seroquel=سيروكويل
+aripiprazole=اريبيبرازول|ابيليفاي
+Abilify=ابيليفاي
+ziprasidone=زيبراسيدون
+amisulpride=اميسولبرايد|سوليان
+Solian=سوليان
+sulpiride=سولبيرايد|دوجماتيل
+Dogmatil=دوجماتيل
+clozapine=كلوزابين|ليبونكس|كلوزاريل
+Leponex=ليبونكس
+zuclopenthixol=زوكلوبنثيكسول|كلوبكسول
+Clopixol=كلوبكسول
+flupentixol=فلوبنتيكسول
+trifluoperazine=ترايفلوبيرازين|ستيلازين
+Stelazine=ستيلازين
+promethazine=بروميثازين|فينيرجان
+Phenergan=فينيرجان
+sodium valproate=صوديوم فالبروات|سوديوم فالبروات
+valproate=فالبروات|ديباكين
+divalproex=دايفالبروكس
+Depakine Chrono=ديباكين كرونو
+lithium carbonate=ليثيوم كاربونات
+Prianil=بريانيل
+carbamazepine=كاربامازبين|تجريتول
+oxcarbazepine=اوكسكاربازيبين|ترايليبتال
+Trileptal=ترايليبتال
+lamotrigine=لاموتريجين|لاميكتال
+Lamictal=لاميكتال
+topiramate=توبيرامات|توباماكس
+levetiracetam=ليفيتيراسيتام|كيبرا
+Keppra=كيبرا
+phenytoin=فينيتوين|ابانوتين
+fluoxetine=بروزاك
+Prozac=بروزاك
+sertraline=سيرترالين|لوسترال|مودابكس
+Lustral=لوسترال
+Moodapex=مودابكس
+escitalopram=اسيتالوبرام|سيبرالكس|اسيتالوبرم
+Cipralex=سيبرالكس
+citalopram=سيتالوبرام
+paroxetine=باروكستين|سيروكسات
+Seroxat=سيروكسات
+fluvoxamine=فلوفوكسامين|فافرين
+Faverin=فافرين
+venlafaxine=فينلافاكسين|ايفيكسور
+Efexor=ايفيكسور
+duloxetine=دولوكستين|سيمبالتا
+Cymbalta=سيمبالتا
+mirtazapine=ميرتازبين|ريميرون
+Remeron=ريميرون
+bupropion=بيوبروبيون|ويلبيوترين
+trazodone=ترازودون|ديسيريل
+amitriptyline=اميتريبتيلين|تريبتيزول
+Tryptizol=تريبتيزول
+clomipramine=كلوميبرامين|انافرانيل
+Anafranil=انافرانيل
+imipramine=اميبرامين|توفرانيل
+agomelatine=اجوميلاتين|فالدوكسان
+vortioxetine=فورتيوكستين|برينتيليكس
+Brintellix=برينتيليكس
+alprazolam=البرازولام|زانكس
+Xanax=زانكس
+clonazepam=كلونازبام|ريفوتريل
+Rivotril=ريفوتريل
+diazepam=فاليوم|نيوروزيبام
+Valium=فاليوم
+lorazepam=اتيفان
+midazolam=ميدازولام|دورميكوم
+bromazepam=برومازيبام|ليكسوتانيل
+Lexotanil=ليكسوتانيل
+chlordiazepoxide=كلورديازيبوكسايد
+zolpidem=زولبيديم|ستيلنوكس
+trihexyphenidyl=ترايهيكسيفينيديل|باركينول|ارتين
+biperiden=بيبريدين
+propranolol=بروبرانولول|اندرال
+Inderal=اندرال
+clonidine=كلونيدين
+hydroxyzine=هيدروكسيزين|اتاركس
+Atarax=اتاركس
+buspirone=بيوسبيرون
+methylphenidate=ميثيل فينيديت|ريتالين|كونسيرتا
+Ritalin=ريتالين
+Concerta=كونسيرتا
+atomoxetine=اتوموكستين|ستراتيرا
+modafinil=مودافينيل
+memantine=ميمانتين
+donepezil=دونيبيزيل|اريسبت
+metformin=ميتفورمين|جلوكوفاج
+Glucophage=جلوكوفاج
+insulin=انسولين
+omeprazole=اوميبرازول
+pantoprazole=بانتوبرازول
+paracetamol=باراسيتامول|بانادول
+Panadol=بانادول
+ibuprofen=ايبوبروفين|بروفين
+ceftriaxone=سيفترياكسون|روسيفين
+amoxicillin=اموكسيسيلين
+augmentin=اوجمنتين
+metronidazole=ميترونيدازول|فلاجيل
+ciprofloxacin=سيبروفلوكساسين
+levothyroxine=ليفوثيروكسين|التروكسين|ايلتروكسين
+Eltroxin=التروكسين|ايلتروكسين
+furosemide=فيوروسيمايد|لازكس
+amlodipine=املوديبين
+bisoprolol=بيسوبرولول|كونكور
+enoxaparin=اينوكسابارين|كليكسان
+Clexane=كليكسان
+ondansetron=اوندانسيترون|زوفران
+metoclopramide=ميتوكلوبرامايد|بريمبران
+Primperan=بريمبران
+dexamethasone=ديكساميثازون
+vitamin B12=فيتامين بي ١٢|فيتامين بي 12
+folic acid=فوليك اسيد
+neurobion=نيوروبيون
+Milga=ميلجا
+normal saline=نورمال سالين
+ringer=رينجر
+glucose=جلوكوز
+nasogastric tube=ناسوجاستريك تيوب
+NG tube=ان جي تيوب
+cannula=كانيولا
+catheter=كاثيتر
+ECT session=اي سي تي سيشن
+session=سيشن
+anesthesia=انيستيجيا|انيسثيجيا|انستيزيا
+internal medicine=انترنال ميديسين
+neurology=نيورولوجي
+cardiology=كارديولوجي
+surgery=سيرجري
+obstetrics=اوبستتريكس
+gynecology=جاينيكولوجي
+OBGYN=او بي جاين
+ENT=اي ان تي
+ophthalmology=اوفثالمولوجي
+dermatology=ديرماتولوجي
+orthopedics=اورثوبيديكس
+toxicology=توكسيكولوجي
+pediatrics=بيدياتريكس`;
 const arNorm=s=>s.replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
-const MED_RX=(()=>{const keys=Object.keys(MED_TERMS).sort((a,b)=>b.length-a.length);const map={};keys.forEach(k=>map[arNorm(k)]=MED_TERMS[k]);
-  const alt=Object.keys(map).sort((a,b)=>b.length-a.length).map(k=>k.replace(/ه(?=\s|$)/g,'[هة]').replace(/ /g,'\\s+')).join('|');
-  return {map,rx:new RegExp('(^|[\\s،,.؟?!:;(])(و|ف|ب|ل)?(ال)?('+alt+')(?=$|[\\s،,.؟?!:;)])','g')}})();
-function medNorm(t){if(!t)return t;let s=t.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-  const n=arNorm(s);if(n.length!==s.length)s=n;
-  return s.replace(MED_RX.rx,(m,pre,conj,al,term)=>{const en=MED_RX.map[arNorm(term).replace(/\s+/g,' ').replace(/ة/g,'ه')];return en?pre+(conj?conj+' ':'')+en:m})}
+const mtSk=w=>{w=arNorm(w).replace(/[ثص]/g,'س').replace(/[ذظ]/g,'ز').replace(/ط/g,'ت').replace(/ق/g,'ك').replace(/ض/g,'د').replace(/غ/g,'ج').replace(/[ءؤئ]/g,'');return (w[0]||'')+w.slice(1).replace(/[اوي]/g,'').replace(/(.)\1+/g,'$1')};
+const MT=(()=>{const ex=new Map,fz=new Map;let n=1;const brand=e=>/^[A-Z][a-z]/.test(e);
+  for(const l of MT_SRC.split('\n')){const i=l.indexOf('=');const en=l.slice(0,i);for(const a of l.slice(i+1).split('|')){const ws=a.trim().split(/\s+/);if(!ws[0])continue;n=Math.max(n,ws.length);
+    const k=ws.map(arNorm).join(' ');if(!ex.has(k)||(brand(en)&&!brand(ex.get(k))))ex.set(k,en);
+    const s=ws.map(mtSk).join(' ');if(s.replace(/ /g,'').length>=5){if(!fz.has(s))fz.set(s,en);else if(fz.get(s)!==en&&!(brand(fz.get(s))||brand(en)))fz.set(s,null);else if(brand(en))fz.set(s,en)}}}
+  return {ex,fz,n}})();
+function mtFind(arr){const k=arr.map(arNorm).join(' ');if(MT.ex.has(k))return MT.ex.get(k);const s=arr.map(mtSk).join(' ');if(s.replace(/ /g,'').length>=5&&MT.fz.get(s))return MT.fz.get(s);return null}
+function mtFindPl(arr){const e=mtFind(arr);if(e)return e;const l=arr[arr.length-1];if(/[زس]$/.test(l)&&l.length>=5){const e2=mtFind([...arr.slice(0,-1),l.slice(0,-1)]);if(e2&&/^[a-z]/.test(e2)&&!/s$/.test(e2))return e2+'s'}return null}
+function mtPre(w){const c=[['',w]];const m=w.match(/^([وف]?)(?:(لل)|([بلك]?)(ال))/);if(m){const p=m[1]+(m[2]?'ل':m[3]||'');const r=w.slice(m[0].length);if(r.length>=3)c.push([p,r])}
+  const m2=w.match(/^([وف])(.{3,})$/);if(m2)c.push([m2[1],m2[2]]);const m3=w.match(/^([وف]?[بل])(.{4,})$/);if(m3)c.push([m3[1],m3[2]]);return c}
+function medNorm(t){if(!t)return t;t=String(t).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/(\d)٫(\d)/g,'$1.$2');
+  const W=t.split(/(\s+)/),out=[];
+  for(let i=0;i<W.length;i+=2){let hit=null;const left=Math.floor((W.length-i+1)/2);
+    for(let n=Math.min(MT.n,left);n>=1&&!hit;n--){const ws=[];for(let k=0;k<n;k++)ws.push(W[i+2*k]);
+      const lm=ws[n-1].match(/^(.*?)([،,.؟?!:;)\]]*)$/);const tail=lm[2];ws[n-1]=lm[1];const lead=ws[0].match(/^[(\[]*/)[0];ws[0]=ws[0].slice(lead.length);
+      if(!ws.every(w=>/^[\u0621-\u064A\u0640\u064B-\u0652]+$/.test(w)))continue;
+      for(const [p,cut] of mtPre(ws[0])){const en=mtFindPl([cut,...ws.slice(1)]);if(en){hit={en,p,lead,tail,n};break}}}
+    if(hit){out.push(hit.lead+(hit.p?hit.p+' ':'')+hit.en+hit.tail);i+=2*(hit.n-1)}else out.push(W[i]);
+    if(i+1<W.length)out.push(W[i+1])}
+  return out.join('')}
 /* ---------- AI intake & batch round (Claude via Supabase function "ai") ---------- */
 const AI={imgs:[],rec:null,lang:null};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function aiBox(kind){AI.lang=AI.lang||LS.get('pw.dlang','ar-EG');return `<div class="aibox"><div class="row"><b>✨ ${kind==='batch'?'AI ward round · أوامر جماعية':'AI intake · إدخال ذكي'}</b><span class="sp"></span><span class="muted" style="font-size:12px">Review everything before saving</span></div>
 <p class="muted" style="margin:4px 0 8px;font-size:13px">${kind==='batch'?'Dictate or paste the round for several patients (عربي أو English), or snap the order sheet / lab printouts — each item is matched to its patient for you to confirm.':'Dictate the case, paste the WhatsApp history, or snap the referral / labs / drug chart — the form below is filled for you to review.'}</p>
-<div class="row" style="margin-bottom:8px">${SR?`<button class="btn sm" data-a="aiMic" id="aiMic" style="background:var(--pn)">🎤 Dictate</button><select id="aiLang" style="width:auto;min-height:36px;padding:4px 8px" aria-label="Dictation language"><option value="ar-EG" ${AI.lang==='ar-EG'?'selected':''}>عربي + English terms</option><option value="en-US" ${AI.lang==='en-US'?'selected':''}>English</option></select>`:''}<label class="btn sm" style="background:var(--pn);cursor:pointer">📷 Photos<input type="file" id="aiImg" accept="image/*" multiple style="display:none"></label><span id="aiImgs" class="muted" style="font-size:13px"></span></div>
+<div class="row" style="margin-bottom:8px">${SR?`<button class="btn sm" data-a="aiMic" id="aiMic" style="background:var(--pn)">🎤 Dictate</button><span class="muted" style="font-size:12px">عربي + English terms</span>`:''}<label class="btn sm" style="background:var(--pn);cursor:pointer">📷 Photos<input type="file" id="aiImg" accept="image/*" multiple style="display:none"></label><span id="aiImgs" class="muted" style="font-size:13px"></span></div>
 <textarea id="ai-t" dir="auto" placeholder="${kind==='batch'?'e.g. سرير ٣ محمود: أهدى، نام كويس، نزود أولانزابين ١٥. سرير ٧ نادية: ليثيوم ٠.٩، عرض باطنة للغدة…':'e.g. مريض ٢٧ سنة، ذكر، دخل إلزامي، هلاوس سمعية من ٣ شهور، كان على أولانزابين ١٠…'}" style="min-height:90px"></textarea>
 <div class="row" style="margin-top:8px"><button class="btn pr sm" data-a="${kind==='batch'?'aiBatch':'aiIntake'}" id="aiGo">✨ Analyze</button><span id="aiSt" class="muted" style="font-size:13px"></span></div><div id="aiOut"></div></div>`}
 function aiReset(){AI.imgs=[];aiStop()}
 function aiStop(){try{AI.rec?.stop()}catch{}AI.rec=null;const b=$('#aiMic');if(b){b.textContent='🎤 Dictate';b.classList.remove('rec')}}
-function aiMic(){if(AI.rec)return aiStop();const r=new SR();r.lang=v('aiLang')||AI.lang;r.continuous=true;r.interimResults=true;const ta=$('#ai-t');const base=ta.value?ta.value.trimEnd()+'\n':'';let fin='';
-  r.onresult=e=>{let int='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=(r.lang==='ar-EG'?medNorm(t):t)+' ';else int+=t}ta.value=base+fin+int};
+function aiMic(){if(AI.rec)return aiStop();const r=new SR();r.lang='ar-EG';if(typeof vmStop==='function')vmStop();r.continuous=true;r.interimResults=true;const ta=$('#ai-t');const base=ta.value?ta.value.trimEnd()+'\n':'';let fin='';
+  r.onresult=e=>{let int='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=medNorm(t)+' ';else int+=t}ta.value=base+fin+int};
   r.onerror=e=>{toast(e.error==='not-allowed'?'Allow microphone access to dictate':'Dictation stopped: '+e.error);aiStop()};r.onend=()=>{if(AI.rec===r)aiStop()};
   try{r.start();AI.rec=r;const b=$('#aiMic');b.textContent='⏹ Stop';b.classList.add('rec')}catch{toast('Dictation not available')}}
 async function aiAddImgs(files){for(const f of [...files].slice(0,8-AI.imgs.length)){try{AI.imgs.push(await shrink(f))}catch{toast('Could not read '+f.name)}}const el=$('#aiImgs');if(el)el.textContent=AI.imgs.length?AI.imgs.length+' photo'+(AI.imgs.length>1?'s':'')+' attached ✕':''}
@@ -680,7 +1357,7 @@ async function aiIntake(){const R=await aiCall('intake');if(!R)return;
   const add=(R.meds||[]).map(aiDrug).filter(m=>m.n&&!S.cf.meds.some(o=>o.n===m.n));S.cf.meds.push(...add);cfDraw();cfGlDraw();
   $('#aiOut').innerHTML=`<div class="guide" style="margin-top:8px">${add.length?`<div>💊 ${add.length} medication${add.length>1?'s':''} added — check doses below.</div>`:''}${(R.redFlags||[]).length?`<div style="color:#c0392b;margin-top:4px"><b>⚠ Red flags:</b> ${esc(R.redFlags.join(' · '))}</div>`:''}${(R.missing||[]).length?`<div style="margin-top:4px"><b>Still missing:</b> ${esc(R.missing.join(' · '))}</div>`:''}<div class="muted" style="margin-top:4px">Fields were filled from the AI. Review, correct, then Save case.</div></div>`;AI.imgs=[];$('#aiImgs').textContent=''}
 function aiRoundForm(){aiReset();modal(aiBox('batch')+'<div class="row" style="margin-top:12px"><button class="btn" data-a="close">Close</button></div>','airound')}
-async function aiBatch(){const cases=Object.entries(D().cases).filter(([,c])=>c.status!=='discharged').map(([id,c])=>({id,name:c.name,bed:c.bed,unit:c.unit||'',dx:c.dx}));
+async function aiBatch(b,only){const cases=Object.entries(D().cases).filter(([id,c])=>c.status!=='discharged'&&(!only||id===only)).map(([id,c])=>({id,name:c.name,bed:c.bed,unit:c.unit||'',dx:c.dx}));
   const R=await aiCall('batch',{cases});if(!R)return;S.aiU=(R.updates||[]).map(u=>({...u,ok:!!D().cases[u.caseId]}));
   $('#aiOut').innerHTML=`<div class="sec">Proposed updates — untick anything wrong</div>${S.aiU.map((u,i)=>{const c=D().cases[u.caseId];return `<div style="border:1px solid var(--ln);border-radius:10px;padding:10px;margin-top:8px"><label style="display:flex;gap:10px;align-items:flex-start;color:inherit;font-size:15px"><input type="checkbox" class="aiu" data-i="${i}" style="width:22px;min-height:22px;flex:none" ${u.ok?'checked':'disabled'}><span><b>${c?esc(c.name)+' · Bed '+esc(c.bed||'–'):'⚠ Not matched: '+esc(u.patient)}</b>${u.status?' '+stChip(u.status):''}
 ${u.summary?`<div>${esc(u.summary)}</div>`:''}${u.plan?`<div class="muted">Plan: ${esc(u.plan)}</div>`:''}${u.vitalsLabs?`<div class="muted">Vitals/labs: ${esc(u.vitalsLabs)}</div>`:''}
@@ -974,6 +1651,52 @@ const NA={
     ['bars','food','adh','hyg','sleepQ','mood','conc','psy','ins'].forEach(k=>{if(o[k]!==''&&o[k]!=null)o[k]=+o[k]});o.bvc=o.bvc||[0,0,0,0,0,0];o.bvcT=o.bvc.reduce((x,y)=>x+y,0);
     if(await nPut(S.cid,b.dataset.d,{['s|'+b.dataset.s]:o})){toast('Shift note saved');S.nsh=null}}
 };
+/* ---------- Voice everywhere: 🎤 on every field + ✨ quick add (voice / photo / text) ---------- */
+const VM={f:null,rec:null,el:null,start:0,end:0};
+const vmLang=()=>'ar-EG';
+function vmOk(f){if(!SR||!f||f.disabled||f.readOnly||f.id==='ai-t'||f.closest('#lock'))return false;
+  if(f.tagName==='TEXTAREA')return true;if(f.tagName!=='INPUT')return false;
+  if(!['text','search','number'].includes(f.type)||/^a-/.test(f.id)||f.inputMode==='tel'||f.autocomplete==='tel')return false;return true}
+function vmEl(){if(VM.el)return VM.el;const d=document.createElement('div');d.id='vm';d.innerHTML='<button type="button" id="vmB" aria-label="Dictate into this field">🎤</button>';
+  d.addEventListener('pointerdown',e=>e.preventDefault());
+  d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();e.stopPropagation();
+    VM.rec?vmStop():vmGo()});
+  document.body.appendChild(d);VM.el=d;return d}
+function vmDraw(){const d=vmEl();const b=$('#vmB');b.textContent=VM.rec?'⏹':'🎤';b.classList.toggle('rec',!!VM.rec)}
+function vmPos(){const d=VM.el,f=VM.f;if(!d||!f||!f.isConnected){vmHide();return}const r=f.getBoundingClientRect();
+  if(r.bottom<0||r.top>innerHeight){d.style.display='none';return}d.style.display='flex';
+  const ta=f.tagName==='TEXTAREA',h=d.offsetHeight||34;d.style.top=(ta?r.bottom-h-6:r.top+(r.height-h)/2)+'px';d.style.left=(r.right-d.offsetWidth-6)+'px'}
+function vmShow(f){VM.f=f;f.classList.add('vm-f');vmDraw();vmPos()}
+function vmHide(){if(VM.rec)vmStop();VM.f?.classList.remove('vm-f');VM.f=null;if(VM.el)VM.el.style.display='none'}
+function vmNum(t){t=String(t).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,](?=\d)/g,'.');const m=t.match(/-?\d+(\.\d+)?/);return m?m[0]:''}
+function vmGo(){const f=VM.f;if(!f)return;if(typeof aiStop==='function')aiStop();const r=new SR();r.lang=vmLang();r.continuous=f.type!=='number';r.interimResults=true;
+  const num=f.type==='number',v0=f.value;let a=v0,z='';if(!num&&typeof f.selectionStart==='number'){a=v0.slice(0,f.selectionStart);z=v0.slice(f.selectionEnd)}
+  const pre=a&&!/\s$/.test(a)?a+' ':a;let fin='';
+  const put=t=>{if(num){const n=vmNum(t);if(n)f.value=n}else{f.value=pre+t+(z&&!/^\s/.test(z)?' ':'')+z;const p=(pre+t).length;try{f.setSelectionRange(p,p)}catch{}}f.dispatchEvent(new Event('input',{bubbles:true}))};
+  r.onresult=e=>{let int='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=medNorm(t)+' ';else int+=t}put((fin+int).trim()+(int?'':' ').replace(/ $/,''))};
+  r.onerror=e=>{toast(e.error==='not-allowed'?'Allow microphone access to dictate':e.error==='no-speech'?'Didn\'t catch that — try again':'Dictation stopped: '+e.error);vmStop()};
+  r.onend=()=>{if(VM.rec===r){VM.rec=null;vmDraw();f.dispatchEvent(new Event('change',{bubbles:true}))}};
+  try{r.start();VM.rec=r;vmDraw()}catch{toast('Dictation not available')}}
+function vmStop(){const r=VM.rec;VM.rec=null;try{r?.stop()}catch{}if(VM.el)vmDraw()}
+document.addEventListener('focusin',e=>{if(vmOk(e.target)){if(VM.f!==e.target)vmHide();vmShow(e.target)}else if(!e.target.closest?.('#vm'))vmHide()});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(VM.f&&document.activeElement!==VM.f&&!VM.rec)vmHide()},150));
+addEventListener('scroll',()=>VM.f&&vmPos(),true);addEventListener('resize',()=>VM.f&&vmPos());window.visualViewport?.addEventListener('resize',()=>VM.f&&vmPos());
+addEventListener('hashchange',vmHide);
+
+/* ✨ quick add: one button, speak or snap anything, confirm before saving */
+const qaOk=()=>!S.gate&&!isNurse()&&!$('#modal')?.innerHTML&&!document.getElementById('lock');
+function qaVis(){let b=document.getElementById('qadd');if(!b){b=document.createElement('button');b.id='qadd';b.type='button';b.dataset.a='qAdd';b.setAttribute('aria-label','Add by voice or photo');b.innerHTML='<span>🎤</span><b>Add</b>';document.body.appendChild(b)}b.style.display=qaOk()?'':'none'}
+new MutationObserver(()=>qaVis()).observe(document.body,{childList:true,subtree:false});
+setTimeout(()=>{const m=$('#modal');if(m)new MutationObserver(qaVis).observe(m,{childList:true});qaVis()},0);
+function qaOpen(){const c=S.view==='case'&&S.cid?D().cases[S.cid]:null;aiReset();
+  modal(aiBox('batch')+`<div class="row" style="margin-top:12px"><button class="btn" data-a="qNew">＋ It's a new patient</button><span class="sp"></span><button class="btn" data-a="close">Close</button></div>`,'qadd');
+  const box=$('#modal .aibox');box.querySelector('b').textContent='✨ Add anything · ضيف أي حاجة'+(c?' — '+(c.name||'')+(c.bed?' · Bed '+c.bed:''):'');
+  box.querySelector('p').textContent=c?'Say or snap anything for this patient: today\'s note, plan, a new drug or dose change, vitals / labs, a consult. You confirm before anything is saved.':'Say or snap anything: updates for one or more patients (note, plan, drugs, vitals / labs, consults). For a new admission tap "It\'s a new patient". You confirm before anything is saved.';
+  $('#ai-t').placeholder=c?'e.g. أهدى النهارده، نام كويس، نزود الأولانزابين لـ ١٥، نطلب عرض باطنة للسكر':'e.g. سرير ٣: أهدى، نزود أولانزابين ١٥. سرير ٧: ليثيوم ٠.٩';
+  const g=$('#aiGo');g.dataset.a='qGo';S.qaCase=c?S.cid:null;
+  if(SR&&LS.get('pw.qamic',true))aiMic()}
+async function qaNew(){aiStop();const t=v('ai-t'),im=AI.imgs.slice();caseForm();const ta=$('#ai-t');if(ta)ta.value=t;AI.imgs=im;const el=$('#aiImgs');if(el&&im.length)el.textContent=im.length+' photo'+(im.length>1?'s':'')+' attached';if(t||im.length)aiIntake()}
+const VA={qAdd:qaOpen,qGo:()=>aiBatch(null,S.qaCase),qNew:qaNew};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -1358,7 +2081,7 @@ function render(){
   ['consults','guide'].forEach(k=>$('#t-'+k).style.display=nv?'none':'');
   document.querySelector('nav.tabs').style.display=S.gate?'none':'';
   if(S.shell!==key){$('#view').innerHTML=sh();S.shell=key;const q=$('#q');if(q)q.value=S.q;const dq=$('#dq');if(dq)dq.value=S.dq;const kq=$('#kq');if(kq)kq.value=S.kq;const gq=$('#gq');if(gq)gq.value=S.gq;scrollTo(0,0)}
-  fi();
+  fi();qaVis();
   ['ward','consults','guide','drugs','team'].forEach(k=>$('#t-'+k).classList.toggle('on',S.view===k||(k==='ward'&&S.view==='case')));
   thmLbl();{const lb=document.getElementById('lkBioBtn');if(lb)lkBioAvail().then(ok=>lb.hidden=!ok)}syncPill();document.getElementById('view').style.zoom=document.getElementById('modal').style.zoom=LS.get('pw.zoom',1);
   const m=me();$('#meBtn').style.visibility=S.gate?'hidden':'';$('#meBtn').textContent=S.demo?'Demo: Dr. Omar Khaled':m?m.name:(S.profile?.name||'Account');
@@ -1390,7 +2113,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   if(e.target.id==='lkAfter'){LS.set('pw.lock',{...lkCfg(),after:+e.target.value});toast('Saved');return}
   if(e.target.id==='aiImg'){aiAddImgs(e.target.files);e.target.value='';return}
-  if(e.target.id==='aiLang'){AI.lang=e.target.value;LS.set('pw.dlang',AI.lang);if(AI.rec){aiStop();aiMic()}}
+  
   if(e.target.classList?.contains('sci')){const m=$('#modal [data-a=scSave]');if(m)scLive(m.dataset.s)}
   if(e.target.id==='pk-f')pkTot();
   if(e.target.id==='jump'&&e.target.value){S.sel[S.cid]=e.target.value;render()}
@@ -1574,7 +2297,7 @@ const A={
   demoOn:()=>{S.demo=makeDemo();S.shell='';route()},
   demoOff:()=>{S.demo=null;S.shell='';route()},
 };
-Object.assign(A,NA);
+Object.assign(A,NA,VA);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='bg'&&e.target!==b)return;const f=A[b.dataset.a];if(f){if(b.tagName!=='A'||b.dataset.a==='go')e.preventDefault();f(b,e)}});
 addEventListener('hashchange',route);
 
